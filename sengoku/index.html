@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>戦国覇道記</title>
+<meta name="theme-color" content="#1a1712">
+<style>
+:root{
+  --bg:#1a1712;--panel:#26211a;--panel2:#30291f;--line:#5a4a33;--ink:#f1e6cf;--sub:#b9a886;
+  --gold:#d9b25a;--red:#c8382e;--green:#4f9a5a;--blue:#4a7fc0;--sea:#1d3448;--sea2:#18293a;
+  --font:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font-family:var(--font);color:var(--ink);background:linear-gradient(#4a3c28,#33291b);border:1px solid #7a6440;
+  border-radius:6px;padding:8px 12px;font-size:14px;cursor:pointer}
+button:active{filter:brightness(1.3)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:linear-gradient(#a8322a,#7a211b);border-color:#d0574d}
+button.gold{background:linear-gradient(#b08a35,#7a5d1e);border-color:#e0c06a;color:#fff8e4}
+button.small{padding:4px 8px;font-size:12px}
+.screen{position:fixed;inset:0;display:none;z-index:20;background:var(--bg)}
+.screen.on{display:flex}
+/* ---- title ---- */
+#title{flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(ellipse at 50% 35%,#3a2c1a 0%,#1a1712 70%)}
+#title h1{font-size:46px;margin:0;letter-spacing:8px;color:#f3e2b8;text-shadow:0 0 18px #c8382e88,2px 2px 0 #000}
+#title .sub{color:var(--sub);letter-spacing:4px;font-size:14px;margin-bottom:18px}
+#title button{width:220px;font-size:17px;padding:12px}
+#title .seal{width:70px;height:70px;border:3px solid var(--red);color:var(--red);font-size:26px;display:flex;
+  align-items:center;justify-content:center;transform:rotate(-8deg);border-radius:6px;margin-bottom:6px;font-weight:bold}
+/* ---- select ---- */
+#select{flex-direction:column}
+#select .head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#select .head h2{margin:0;font-size:18px;flex:1}
+#select .opts{padding:8px 16px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--sub);border-bottom:1px solid var(--line)}
+#select .opts select{font-family:var(--font);background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:3px}
+#clanList{flex:1;overflow:auto;padding:10px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;align-content:start}
+.clanCard{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+.clanCard:active{background:var(--panel2)}
+.mon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;
+  color:#fff;font-size:18px;border:2px solid #0006;flex-shrink:0;text-shadow:1px 1px 0 #0008}
+.clanCard .nm{font-size:16px}.clanCard .dt{font-size:12px;color:var(--sub)}
+.stars{color:var(--gold);font-size:11px}
+/* ---- main ---- */
+#main{flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));
+  background:linear-gradient(#2c241a,#201b14);border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+#top .date{font-size:15px;color:var(--gold);white-space:nowrap}
+#top .res{display:flex;gap:9px;flex-wrap:wrap;color:var(--sub)}
+@media (max-width:480px){#top{font-size:12px;gap:6px;flex-wrap:nowrap}#top .cn{display:none}#top .res{gap:6px;flex-wrap:nowrap}#top .date{font-size:13px}}
+#top .res b{color:var(--ink);font-weight:normal}
+#mapwrap{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 60% 40%,var(--sea),var(--sea2));touch-action:none}
+#map{width:100%;height:100%;display:block}
+#map .prov{stroke:#1a1410;stroke-width:1.2;cursor:pointer;transition:fill .3s}
+#map .prov.sel{stroke:#fff3b0;stroke-width:3}
+#map .prov.tgt{stroke:#ff5a4a;stroke-width:2.6;stroke-dasharray:5 3}
+#map .prov.mv{stroke:#7fd0ff;stroke-width:2.6;stroke-dasharray:5 3}
+#map text{pointer-events:none;font-family:var(--font)}
+#map .pname{font-size:10.5px;fill:#fff;paint-order:stroke;stroke:#000a;stroke-width:2.6px;text-anchor:middle}
+#map .ptro{font-size:8.5px;fill:#ffe9a8;paint-order:stroke;stroke:#000c;stroke-width:2.4px;text-anchor:middle}
+#map .land{fill:#3b3326;stroke:#0005;stroke-width:3}
+#map .castle{fill:#fff8;stroke:#000;stroke-width:.8}
+#zoomBtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+#zoomBtns button{width:36px;height:36px;padding:0;font-size:18px;opacity:.85}
+#legend{position:absolute;left:8px;top:8px;font-size:11px;background:#0008;padding:4px 8px;border-radius:6px;color:var(--sub);max-width:60%}
+#modeBar{position:absolute;left:50%;transform:translateX(-50%);top:8px;background:#7a211bee;border:1px solid #d0574d;padding:6px 12px;border-radius:20px;
+  font-size:13px;display:none;gap:8px;align-items:center;white-space:nowrap}
+#modeBar.on{display:flex}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--panel);border-top:2px solid var(--line);
+  border-radius:12px 12px 0 0;transform:translateY(105%);transition:transform .22s;z-index:5;padding:10px 12px 14px;box-shadow:0 -6px 20px #0008}
+#sheet.on{transform:none}
+#sheet .grab{width:40px;height:4px;background:var(--line);border-radius:2px;margin:-4px auto 8px}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ph .pn{font-size:20px}.ph .po{font-size:13px;color:var(--sub)}
+.ph .x{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px;font-size:12px;margin-bottom:8px}
+.stats div{background:var(--panel2);border-radius:5px;padding:4px 6px}
+.stats span{color:var(--sub);display:block;font-size:10.5px}
+.bar{height:4px;background:#0006;border-radius:2px;margin-top:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.cmds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.cmds button{padding:6px 2px;font-size:13px;line-height:1.15}
+.cmds button small{font-size:10px}
+.glist{display:flex;flex-direction:column;gap:4px}
+.gen{display:flex;align-items:center;gap:6px;background:var(--panel2);border-radius:6px;padding:5px 8px;font-size:13px;border:1px solid transparent}
+.gen.pick{cursor:pointer}
+.gen.pick:active,.gen.on{border-color:var(--gold)}
+.gen .gn{min-width:78px}
+.gen .gs{display:flex;gap:6px;color:var(--sub);font-size:11.5px;flex-wrap:wrap}
+.gen .gs b{color:var(--ink);font-weight:normal}
+.gen .done{margin-left:auto;font-size:11px;color:#8a7a5a}
+.trait{font-size:10px;border:1px solid var(--gold);color:var(--gold);border-radius:3px;padding:0 3px}
+#nav{display:flex;gap:4px;padding:6px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:#201b14;border-top:1px solid var(--line)}
+#nav button{flex:1;padding:9px 0;font-size:13px}
+#nav .end{flex:1.6}
+/* ---- modal ---- */
+#modal{position:fixed;inset:0;z-index:50;pointer-events:none}
+.mwrap{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:auto}
+.mbox{background:var(--panel);border:2px solid var(--line);border-radius:10px;max-width:520px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 10px 40px #000}
+.mbox h3{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:17px;color:var(--gold)}
+.mbody{padding:10px 14px;overflow:auto;font-size:14px;line-height:1.6}
+.mbtns{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+input[type=range]{flex:1;accent-color:var(--gold);min-width:120px}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t td,table.t td .mon{display:inline-flex;vertical-align:middle}
+table.t th{padding:4px 5px;border-bottom:1px solid #4a3c2a;text-align:left;white-space:nowrap}
+table.t td .mon{display:inline-flex;vertical-align:middle}
+table.t th{color:var(--sub);font-weight:normal;position:sticky;top:0;background:var(--panel)}
+.rel{display:inline-block;min-width:40px}
+.tag{font-size:11px;padding:1px 5px;border-radius:3px;background:#4a3c28}
+.tag.al{background:#2f6f3f}.tag.tr{background:#3a5c8c}.tag.war{background:#7a211b}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:90%}
+#toast div{background:#000d;border:1px solid var(--line);padding:7px 14px;border-radius:18px;font-size:13px;animation:tin .25s;max-width:100%}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.log{font-size:12.5px;line-height:1.7}
+.log .y{color:var(--gold)}
+/* ---- battle ---- */
+#battle{flex-direction:column;background:linear-gradient(#2a3a26,#1a2416 60%,#14100c)}
+#bHead{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:8px;border-bottom:1px solid #0006;background:#0005;font-size:14px}
+#bHead .rd{margin-left:auto;color:var(--gold)}
+#bField{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px;gap:8px;overflow:auto;position:relative}
+.side{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.side .lbl{width:100%;text-align:center;font-size:12px;color:var(--sub)}
+.unit{width:calc(33% - 6px);min-width:100px;max-width:150px;background:#0007;border:2px solid #555;border-radius:8px;padding:5px 6px;font-size:12px;position:relative;transition:transform .15s}
+.unit.me{border-color:#4a7fc0}.unit.en{border-color:#c8382e}
+.unit.gen0::after{content:"大将";position:absolute;top:-8px;right:4px;font-size:10px;background:var(--gold);color:#000;padding:0 4px;border-radius:3px}
+.unit.dead{opacity:.3;filter:grayscale(1)}
+.unit.tsel{box-shadow:0 0 0 3px #ffd75a}
+.unit.act{transform:scale(1.06)}
+.unit.hit{animation:hit .35s}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.unit .un{font-size:13px;display:flex;justify-content:space-between}
+.unit .tb{height:6px;background:#300;border-radius:3px;overflow:hidden;margin:3px 0 1px}
+.unit .tb i{display:block;height:100%;background:linear-gradient(90deg,#c8382e,#e88a4a)}
+.unit.me .tb i{background:linear-gradient(90deg,#3a6fb0,#6ab0e8)}
+.unit .mb{height:3px;background:#222;border-radius:2px;overflow:hidden}
+.unit .mb i{display:block;height:100%;background:#d9b25a}
+.unit .cmd{margin-top:3px;font-size:11px;color:#ffd75a;min-height:14px}
+.unit .st{font-size:10.5px;color:var(--sub)}
+.dmg{position:absolute;font-size:16px;font-weight:bold;color:#ff6a4a;text-shadow:1px 1px 0 #000;animation:dmg 1s forwards;pointer-events:none;z-index:3}
+@keyframes dmg{to{transform:translateY(-30px);opacity:0}}
+#castleBar{text-align:center;font-size:12px;color:var(--sub);display:none}
+#castleBar .tb{height:8px;background:#222;border-radius:4px;overflow:hidden;max-width:300px;margin:2px auto}
+#castleBar .tb i{display:block;height:100%;background:#aaa}
+#bLog{height:74px;overflow:auto;font-size:12px;background:#0007;padding:4px 10px;line-height:1.5;border-top:1px solid #0008}
+#bCtrl{padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#0008;display:flex;flex-direction:column;gap:6px}
+#bCtrl .cmdrow{display:flex;gap:4px}
+#bCtrl .cmdrow button{flex:1;padding:9px 2px;font-size:13px}
+#bCtrl .cmdrow button.on{background:linear-gradient(#b08a35,#7a5d1e);border-color:#e0c06a}
+#bCtrl .hint{font-size:11.5px;color:var(--sub);text-align:center}
+.ending{text-align:center;padding:20px}
+.ending h2{font-size:30px;color:var(--gold);letter-spacing:6px}
+@media (min-width:900px){
+  #sheet{left:auto;width:420px;right:10px;bottom:10px;border-radius:12px;border:2px solid var(--line);max-height:80%}
+}
+</style>
+</head>
+<body>
+<div id="title" class="screen on">
+  <div class="seal">覇</div>
+  <h1>戦国覇道記</h1>
+  <div class="sub">― 国盗り天下統一 ―</div>
+  <button class="pri" onclick="UI.toSelect()">新しく始める</button>
+  <button id="btnContinue" onclick="UI.continueGame()">続きから</button>
+  <button onclick="UI.loadMenu()">記録を読み込む</button>
+  <button class="small" onclick="UI.howto()" style="width:auto">遊び方</button>
+</div>
+<div id="select" class="screen">
+  <div class="head"><button class="small" onclick="UI.show('title')">戻る</button><h2>大名を選ぶ（1560年 春）</h2></div>
+  <div class="opts">
+    <label>難易度 <select id="optDiff"><option value="0">易しい</option><option value="1" selected>普通</option><option value="2">難しい</option></select></label>
+    <label>寿命 <select id="optLife"><option value="1" selected>史実寄り</option><option value="0">なし（長命）</option></select></label>
+  </div>
+  <div id="clanList"></div>
+</div>
+<div id="main" class="screen">
+  <div id="top"></div>
+  <div id="mapwrap">
+    <svg id="map"></svg>
+    <div id="legend"></div>
+    <div id="modeBar"><span id="modeTxt"></span><button class="small" onclick="UI.cancelMode()">やめる</button></div>
+    <div id="zoomBtns"><button onclick="MapV.zoom(1.4)">＋</button><button onclick="MapV.zoom(1/1.4)">－</button><button onclick="MapV.home()" style="font-size:13px">本</button></div>
+    <div id="sheet"></div>
+  </div>
+  <div id="nav">
+    <button onclick="UI.genList()">武将</button>
+    <button onclick="UI.diplo()">外交</button>
+    <button onclick="UI.power()">勢力</button>
+    <button onclick="UI.sysMenu()">記録</button>
+    <button class="end pri" onclick="Game.endTurn()">季節を終える</button>
+  </div>
+</div>
+<div id="battle" class="screen">
+  <div id="bHead"></div>
+  <div id="bField">
+    <div class="side" id="bEn"></div>
+    <div id="castleBar"><span id="castleTxt"></span><div class="tb"><i></i></div></div>
+    <div class="side" id="bMe"></div>
+  </div>
+  <div id="bLog"></div>
+  <div id="bCtrl"></div>
+</div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+const GEO={"lab": [[501, 619], [517, 686], [498, 653], [476, 688], [472, 639], [534, 648], [562, 675], [585, 604], [630, 631], [677, 631], [717, 603], [763, 614], [740, 553], [788, 574], [806, 526], [848, 608], [872, 582], [862, 534], [880, 483], [548, 575], [536, 613], [595, 557], [626, 510], [703, 448], [686, 524], [770, 475], [830, 446], [835, 364], [900, 403], [930, 257], [962, 175], [925, 66], [852, 283], [880, 141], [507, 575], [551, 525], [577, 482], [596, 425], [640, 454], [760, 387], [466, 603], [455, 565], [420, 583], [381, 584], [318, 588], [264, 598], [230, 625], [417, 630], [352, 609], [374, 640], [329, 640], [284, 643], [240, 670], [185, 696], [134, 697], [495, 734], [426, 692], [380, 741], [338, 709], [249, 774], [319, 749], [80, 759], [85, 802], [114, 767], [148, 812], [32, 806], [107, 853], [134, 905], [118, 960], [70, 928]], "land": ["M130,720L131,720L131,720L132,720L172,725L172,725L172,725L205,720L205,720L205,720L245,695L246,695L246,695L246,695L278,685L279,685L279,685L319,680L319,680L320,680L368,660L368,660L369,660L369,660L418,655L418,655L457,650L458,650L458,650L459,650L459,650L460,651L460,651L472,656L472,657L473,657L473,657L474,658L474,658L474,659L475,659L475,660L475,660L475,661L475,662L475,662L475,663L475,663L475,664L475,664L474,665L474,665L474,666L451,690L451,690L451,690L455,745L455,745L455,745L504,775L504,775L504,775L536,730L537,730L537,730L573,695L574,695L594,670L594,670L594,670L574,654L574,653L573,653L573,652L572,652L572,651L572,651L572,650L572,650L572,649L572,649L572,648L572,647L572,647L572,646L573,646L573,645L589,626L590,625L590,625L591,624L591,624L592,624L592,624L593,624L593,623L594,623L594,623L595,624L596,624L596,624L597,624L597,624L598,625L598,625L599,626L605,633L605,634L605,634L606,635L606,635L606,636L606,637L606,637L606,660L606,660L606,660L654,650L655,650L655,650L656,650L657,650L704,660L704,660L705,660L724,627L724,626L725,626L725,625L726,625L726,624L727,624L744,616L744,616L745,616L746,616L746,616L747,616L747,616L748,616L749,616L749,616L750,617L750,617L751,617L751,618L751,618L752,619L752,619L752,620L752,621L752,621L752,622L752,622L752,623L752,623L752,624L750,630L750,630L750,630L758,660L758,660L758,660L782,606L782,606L782,605L783,605L783,604L784,604L799,593L800,592L800,592L801,592L801,592L802,592L802,591L803,591L804,592L804,592L805,592L805,592L806,592L806,593L823,605L823,605L823,605L823,605L824,604L824,604L824,603L825,603L825,602L826,602L826,602L827,601L827,601L828,601L829,601L829,601L830,601L830,601L831,602L832,602L832,602L833,602L833,603L833,603L834,604L834,604L834,605L835,605L835,606L840,630L840,630L840,630L885,600L885,600L885,600L921,545L922,545L922,545L906,482L906,482L906,481L906,480L906,480L906,479L906,479L906,478L934,420L934,420L934,420L934,300L934,300L934,299L934,299L934,298L935,298L935,297L935,297L936,296L936,296L936,295L937,295L937,295L938,295L939,294L939,294L975,290L975,290L975,290L979,251L979,251L979,250L979,249L979,249L1012,190L1012,190L1012,190L1012,120L1012,120L1012,120L975,51L975,51L975,50L975,49L975,49L971,-20L971,-20L971,-20L955,-6L954,-5L954,-5L954,-5L908,18L908,19L907,19L906,19L906,19L905,19L905,19L904,19L903,19L903,19L902,18L873,0L872,0L872,0L852,55L852,55L852,55L848,79L848,80L848,81L827,130L827,130L827,130L850,158L850,158L851,159L851,159L851,160L851,160L851,161L851,162L851,162L851,163L840,219L840,220L839,220L839,221L807,279L807,280L806,281L762,330L762,330L706,404L705,404L705,404L704,405L704,405L703,405L703,406L647,425L647,425L622,437L621,437L621,437L620,437L619,437L619,437L618,437L618,437L617,437L617,437L616,436L616,436L615,436L615,435L614,435L614,434L614,434L614,433L613,433L613,432L611,412L611,412L611,411L611,410L611,410L611,409L611,409L611,408L635,370L635,370L635,370L590,380L590,380L590,380L582,410L582,410L574,448L574,449L573,449L573,450L573,450L573,451L572,451L537,490L537,490L536,490L524,525L524,525L517,548L517,548L516,549L516,549L516,550L515,550L515,550L514,551L514,551L487,563L486,564L486,564L485,564L485,564L484,564L483,564L483,564L482,563L482,563L481,563L481,563L480,562L459,542L459,542L459,542L435,555L434,555L434,555L433,555L385,565L385,565L337,570L336,570L335,570L295,565L295,565L295,565L250,575L250,575L250,575L213,619L213,620L213,620L212,620L164,655L164,655L163,655L115,680L115,680L115,680L107,725L106,725L107,725L130,720Z", "M430,700L430,700L430,700L438,675L438,675L444,660L444,660L444,660L433,670L433,670L432,670L416,695L416,695L416,695L430,700Z", "M237,799L237,800L238,800L238,801L274,845L274,845L274,845L278,822L278,821L279,821L279,820L279,820L279,819L280,819L325,773L325,773L325,772L326,772L326,772L327,772L328,771L328,771L329,771L329,771L330,771L330,772L331,772L332,772L377,795L377,795L377,795L422,735L422,735L422,735L410,700L410,700L409,700L365,685L365,685L364,685L328,690L328,690L328,690L279,710L279,710L278,710L254,735L254,735L253,735L197,775L197,775L197,775L237,799Z", "M20,845L20,845L21,845L59,845L60,845L61,845L61,845L62,846L62,846L63,846L77,856L77,857L78,857L78,857L78,858L79,858L79,859L79,860L79,860L79,861L79,861L79,862L79,862L79,863L79,863L79,864L78,864L78,865L49,900L49,900L49,900L49,940L49,940L53,995L53,995L53,995L82,1000L82,1000L82,1000L86,981L87,980L87,980L87,979L87,979L88,978L88,978L89,977L89,977L90,977L90,977L91,976L91,976L92,976L92,976L93,976L94,976L94,976L95,977L95,977L96,977L96,978L97,978L97,978L97,979L98,979L119,1020L119,1020L119,1020L143,980L143,980L143,980L151,931L152,930L152,929L172,880L172,880L197,825L197,825L197,825L173,796L173,796L173,795L172,795L172,794L172,794L172,793L168,755L168,755L168,755L135,759L135,759L134,759L134,759L133,759L133,759L132,759L132,759L131,758L131,758L130,757L130,757L129,757L129,756L115,725L115,725L115,725L82,730L82,730L82,730L58,759L58,759L57,760L57,760L57,760L56,761L25,775L25,775L24,775L0,800L0,800L0,800L20,845Z"], "names": ["山城", "大和", "河内", "和泉", "摂津", "伊賀", "伊勢", "尾張", "三河", "遠江", "駿河", "伊豆", "甲斐", "相模", "武蔵", "安房", "上総", "下総", "常陸", "北近江", "南近江", "美濃", "飛騨", "北信濃", "南信濃", "上野", "下野", "会津", "磐城", "陸前", "陸中", "陸奥", "羽前", "羽後", "若狭", "越前", "加賀", "能登", "越中", "越後", "丹波", "丹後", "但馬", "因幡", "伯耆", "出雲", "石見", "播磨", "美作", "備前", "備中", "備後", "安芸", "周防", "長門", "紀伊", "淡路", "阿波", "讃岐", "伊予", "土佐", "筑前", "筑後", "豊前", "豊後", "肥前", "肥後", "日向", "大隅", "薩摩"], "pts": [[504, 620], [512, 678], [493, 658], [473, 682], [473, 642], [537, 645], [561, 665], [596, 600], [631, 628], [676, 635], [721, 605], [766, 635], [739, 558], [793, 580], [807, 528], [848, 615], [868, 582], [862, 540], [881, 475], [545, 572], [532, 618], [594, 565], [627, 505], [704, 458], [684, 530], [770, 478], [836, 458], [836, 370], [905, 400], [926, 275], [954, 165], [926, 65], [860, 280], [872, 160], [510, 570], [549, 525], [572, 478], [594, 420], [623, 455], [754, 365], [467, 605], [451, 560], [422, 580], [377, 580], [328, 582], [266, 588], [209, 628], [418, 628], [352, 608], [367, 645], [329, 642], [291, 652], [242, 670], [180, 710], [131, 695], [487, 728], [430, 682], [381, 725], [356, 695], [266, 745], [311, 765], [78, 758], [84, 795], [115, 760], [156, 805], [33, 795], [98, 860], [143, 900], [108, 965], [61, 955]], "paths": ["M512,641L518,633L515,597L494,595L483,621L494,637L512,641Z", "M496,700L542,723L548,718L535,671L516,657L494,678L496,700Z", "M476,661L476,663L492,676L515,655L511,644L494,639L476,661Z", "M453,689L453,712L494,700L491,678L476,665L453,689Z", "M475,658L492,638L481,623L448,629L443,651L460,649L473,656L475,658Z", "M536,669L569,628L569,628L520,635L514,643L517,655L536,669Z", "M571,630L538,671L550,716L572,694L592,670L571,653L571,649L571,646L580,635L571,630Z", "M582,633L589,624L592,623L597,623L601,627L639,581L572,585L564,601L570,626L582,633Z", "M607,659L649,650L660,582L650,576L643,580L603,629L607,636L607,659Z", "M672,583L662,582L652,650L657,649L704,659L713,644L672,583Z", "M675,582L714,641L724,625L746,615L757,597L756,593L699,571L675,582Z", "M748,615L751,617L753,620L753,624L751,630L758,656L779,609L759,599L748,615Z", "M700,569L756,590L773,547L762,522L730,510L700,569Z", "M829,582L827,577L830,567L827,563L775,549L758,592L760,596L780,607L783,603L802,590L806,591L818,599L829,582Z", "M776,546L827,560L840,502L809,489L765,522L776,546Z", "M823,603L825,601L829,600L832,601L835,603L840,628L871,608L831,584L820,601L823,603Z", "M837,584L873,606L884,599L914,555L853,564L851,568L837,584Z", "M831,564L834,558L838,555L848,557L852,562L915,552L920,545L914,521L845,501L842,502L830,561L831,564Z", "M872,432L847,499L914,519L904,480L919,447L872,432Z", "M570,584L566,551L530,548L527,591L562,600L570,584Z", "M568,625L561,602L526,593L518,597L520,632L568,625Z", "M641,578L648,574L640,552L590,525L568,551L573,583L641,578Z", "M667,487L662,478L605,483L589,515L591,523L640,550L667,487Z", "M708,402L704,406L666,420L664,477L670,486L726,502L750,424L708,402Z", "M726,504L669,488L642,552L650,574L661,580L673,581L698,569L728,508L726,504Z", "M763,520L807,487L787,419L752,424L728,503L730,507L763,520Z", "M810,487L842,500L844,499L870,431L857,415L792,415L789,418L810,487Z", "M889,338L799,313L793,413L857,413L889,338Z", "M920,445L933,420L933,342L897,336L892,338L859,414L872,430L920,445Z", "M898,333L933,339L933,297L938,293L974,289L978,250L987,233L910,214L890,223L898,333Z", "M988,231L1010,190L1010,120L999,99L917,123L912,211L988,231Z", "M873,2L853,55L848,83L916,121L998,97L974,50L970,-17L955,-4L907,20L902,19L873,2Z", "M799,310L891,336L896,334L888,223L841,219L808,280L790,300L799,310Z", "M829,130L851,157L853,160L842,216L888,221L909,211L915,123L847,85L829,130Z", "M480,575L494,592L516,595L525,591L527,547L520,541L518,549L515,552L487,565L481,564L480,575Z", "M529,546L566,549L589,524L587,516L537,492L521,539L529,546Z", "M539,490L587,513L603,482L590,453L575,447L573,452L539,490Z", "M590,451L612,433L610,409L632,372L591,381L583,410L576,445L590,451Z", "M592,452L605,480L662,476L664,421L647,426L621,438L617,438L613,435L592,452Z", "M791,413L797,312L789,302L763,331L710,400L751,422L787,417L791,413Z", "M481,620L492,594L478,577L449,587L439,606L448,626L481,620Z", "M448,585L477,574L479,563L459,543L435,556L429,557L448,585Z", "M401,601L437,604L446,587L426,558L401,563L401,601Z", "M354,583L386,612L398,602L398,564L385,566L353,569L354,583Z", "M296,566L301,612L321,611L351,583L351,570L336,571L296,566Z", "M251,576L232,598L252,627L255,628L298,611L294,566L251,576Z", "M166,655L169,659L198,669L250,628L231,600L213,621L166,655Z", "M441,650L446,628L436,607L400,603L387,614L387,616L400,656L431,652L441,650Z", "M385,615L385,614L352,585L324,612L349,629L385,615Z", "M348,666L350,666L369,659L398,656L385,618L350,632L348,666Z", "M320,679L345,666L348,631L321,613L303,614L320,679Z", "M299,613L256,630L276,684L317,679L299,613Z", "M252,630L200,670L224,707L246,694L274,685L254,630L252,630Z", "M172,724L204,719L221,708L197,671L169,661L151,721L172,724Z", "M108,723L131,719L149,721L167,660L164,656L116,681L108,723Z", "M456,744L503,773L535,730L541,724L495,702L454,714L456,744Z", "M418,694L429,698L441,664L433,671L418,694Z", "M375,793L376,793L421,735L413,714L399,698L389,695L341,734L375,793Z", "M304,705L308,712L340,732L387,694L364,686L328,691L308,699L304,705Z", "M279,711L255,736L209,768L219,787L239,799L257,822L306,713L302,706L296,704L279,711Z", "M259,825L274,842L278,818L324,772L327,770L332,771L371,791L339,735L308,715L259,825Z", "M59,779L94,773L97,729L83,731L59,760L48,766L59,779Z", "M119,797L95,775L59,781L59,833L116,821L119,797Z", "M97,774L120,795L161,757L136,761L132,760L128,757L114,727L99,729L97,774Z", "M164,758L121,797L118,821L146,851L182,855L195,825L171,795L167,759L164,758Z", "M1,800L21,844L48,844L57,834L57,780L46,767L25,776L1,800Z", "M59,836L51,844L63,845L79,856L80,862L79,866L54,896L92,911L144,852L116,823L59,836Z", "M146,853L94,912L95,915L148,943L151,929L181,858L146,853Z", "M81,999L86,978L90,975L96,976L99,979L119,1018L142,980L148,946L95,917L78,998L81,999Z", "M50,900L50,940L54,994L75,998L93,916L91,913L52,898L50,900Z"], "adj": [[0, 2], [0, 4], [0, 5], [0, 20], [0, 34], [0, 40], [1, 2], [1, 3], [1, 5], [1, 6], [1, 55], [2, 3], [2, 4], [2, 5], [3, 55], [4, 40], [4, 47], [4, 56], [5, 6], [5, 20], [6, 7], [7, 8], [7, 21], [8, 9], [8, 21], [8, 24], [9, 10], [9, 24], [10, 11], [10, 12], [10, 24], [11, 13], [12, 13], [12, 14], [12, 24], [12, 25], [13, 14], [13, 15], [14, 17], [14, 25], [14, 26], [15, 16], [16, 17], [17, 18], [18, 26], [18, 28], [19, 20], [19, 21], [19, 34], [19, 35], [20, 34], [21, 22], [21, 24], [21, 35], [22, 23], [22, 24], [22, 35], [22, 36], [22, 38], [23, 24], [23, 25], [23, 38], [23, 39], [25, 26], [25, 39], [26, 27], [26, 28], [27, 28], [27, 32], [27, 39], [28, 29], [28, 32], [29, 30], [29, 32], [29, 33], [30, 31], [30, 33], [31, 33], [32, 33], [32, 39], [34, 35], [34, 40], [34, 41], [35, 36], [36, 37], [36, 38], [37, 38], [40, 41], [40, 42], [40, 47], [41, 42], [42, 43], [42, 47], [43, 44], [43, 47], [43, 48], [44, 45], [44, 48], [44, 50], [45, 46], [45, 51], [46, 52], [46, 53], [47, 49], [47, 56], [48, 49], [48, 50], [49, 50], [49, 58], [50, 51], [51, 52], [52, 53], [52, 59], [53, 54], [54, 61], [54, 63], [56, 57], [57, 58], [57, 60], [58, 59], [58, 60], [59, 60], [59, 64], [61, 62], [61, 63], [61, 65], [62, 63], [62, 64], [62, 65], [62, 66], [63, 64], [64, 66], [64, 67], [65, 66], [66, 67], [66, 69], [67, 68], [68, 69]]};
+// ===== 国データ: 名前 石高(万石) 城防御 商業ボーナス 鉄砲 =====
+const PROV_DATA = {
+山城:[22,55,30,0],大和:[45,50,8,0],河内:[24,40,8,0],和泉:[14,35,30,300],摂津:[36,65,20,0],
+伊賀:[10,45,0,0],伊勢:[57,50,10,0],尾張:[57,45,15,200],三河:[29,45,0,0],遠江:[26,45,0,0],
+駿河:[15,60,10,0],伊豆:[7,40,0,0],甲斐:[23,40,0,0],相模:[19,90,12,0],武蔵:[67,55,5,0],
+安房:[5,40,0,0],上総:[38,40,0,0],下総:[39,40,0,0],常陸:[53,50,0,0],北近江:[39,60,5,200],
+南近江:[38,60,10,0],美濃:[54,80,5,0],飛騨:[4,40,0,0],北信濃:[20,45,0,0],南信濃:[21,45,0,0],
+上野:[50,60,0,0],下野:[37,45,0,0],会津:[20,55,0,0],磐城:[20,40,0,0],陸前:[30,50,0,0],
+陸中:[25,45,0,0],陸奥:[20,40,0,0],羽前:[20,50,0,0],羽後:[25,45,0,0],若狭:[9,40,5,0],
+越前:[50,55,10,0],加賀:[36,55,5,0],能登:[21,60,0,0],越中:[38,45,0,0],越後:[39,75,5,0],
+丹波:[26,60,0,0],丹後:[11,40,0,0],但馬:[11,45,5,0],因幡:[9,45,0,0],伯耆:[10,45,0,0],
+出雲:[19,70,5,0],石見:[11,45,15,0],播磨:[36,55,8,0],美作:[19,45,0,0],備前:[22,50,5,0],
+備中:[18,45,0,0],備後:[19,45,0,0],安芸:[19,75,5,0],周防:[17,50,15,0],長門:[13,45,5,0],
+紀伊:[24,45,5,500],淡路:[6,40,0,0],阿波:[18,50,5,0],讃岐:[13,40,5,0],伊予:[37,45,0,0],
+土佐:[10,45,0,0],筑前:[34,55,20,0],筑後:[27,45,0,0],豊前:[14,45,0,0],豊後:[42,55,12,100],
+肥前:[31,50,10,0],肥後:[34,50,0,0],日向:[12,45,0,0],大隅:[18,45,0,0],薩摩:[28,55,5,200]
+};
+
+// ===== 大名家: id: [家名, 色, 文字, 所領(先頭が本拠), 好戦度] =====
+const CLAN_DATA = {
+oda:['織田','#c8382e','織',['尾張'],0.8],
+imagawa:['今川','#7b4fa8','今',['駿河','遠江','三河'],0.7],
+takeda:['武田','#d1452b','武',['甲斐','南信濃','北信濃'],0.85],
+uesugi:['上杉','#3c6fb6','上',['越後'],0.8],
+hojo:['北条','#2f8f5e','北',['相模','伊豆','武蔵'],0.6],
+saito:['斎藤','#5a8a3a','斎',['美濃'],0.5],
+azai:['浅井','#3a5c8c','浅',['北近江'],0.5],
+rokkaku:['六角','#8a7a3c','六',['南近江'],0.5],
+asakura:['朝倉','#b07b2a','朝',['越前'],0.4],
+miyoshi:['三好','#2a7f8f','三',['山城','摂津','河内','和泉','阿波','讃岐','淡路'],0.7],
+tsutsui:['筒井','#7f6f9f','筒',['大和'],0.4],
+honganji:['本願寺','#6b6b6b','本',['加賀'],0.6],
+hatakeyama:['畠山','#9f6f4f','畠',['能登'],0.3],
+jinbo:['神保','#4f8f8f','神',['越中'],0.4],
+anegakoji:['姉小路','#8f9f5f','姉',['飛騨'],0.3],
+kitabatake:['北畠','#a85f7a','勢',['伊勢'],0.4],
+hatano:['波多野','#6f5f3f','波',['丹波'],0.5],
+yamana:['山名','#9a4f4f','山',['但馬','因幡'],0.3],
+kodera:['小寺','#4f6f9f','小',['播磨'],0.4],
+urakami:['浦上','#7f9f3f','浦',['備前','美作'],0.5],
+mimura:['三村','#5f7f6f','村',['備中'],0.5],
+amago:['尼子','#4a4aa0','尼',['出雲','伯耆','石見'],0.6],
+mori:['毛利','#2f6f3f','毛',['安芸','周防','長門','備後'],0.7],
+kono:['河野','#8f5faf','河',['伊予'],0.3],
+chosokabe:['長宗我部','#c06a2a','長',['土佐'],0.8],
+otomo:['大友','#a03a6a','大',['豊後','豊前','筑前','筑後'],0.6],
+ryuzoji:['龍造寺','#3f8f3f','龍',['肥前'],0.8],
+sagara:['相良','#6f8faf','相',['肥後'],0.4],
+ito:['伊東','#af8f5f','伊',['日向'],0.5],
+shimazu:['島津','#2a2a2a','島',['薩摩','大隅'],0.8],
+satomi:['里見','#bf5f3f','里',['安房','上総'],0.6],
+satake:['佐竹','#3f5faf','佐',['常陸'],0.7],
+nagano:['長野','#7f7f3f','野',['上野'],0.4],
+utsunomiya:['宇都宮','#9f7f9f','宇',['下野'],0.4],
+ashina:['蘆名','#5f9f7f','蘆',['会津'],0.5],
+date:['伊達','#1f4f8f','達',['陸前'],0.7],
+mogami:['最上','#af3f5f','最',['羽前'],0.6],
+nanbu:['南部','#5f3f8f','南',['陸中','陸奥'],0.6],
+ando:['安東','#3f7faf','安',['羽後'],0.5]
+};
+
+// ===== 武将: 名前|家|統率|武勇|知略|政治|生年|没年|特性|出現年|所在 =====
+// 特性: 騎=突撃強化 鉄=射撃強化 謀=計略強化 守=籠城強化 政=内政強化
+// 家が * の武将は出現年に所在国の領主へ仕官（いなければ浪人）
+const GEN_RAW = `
+織田信長|oda|98|86|92|95|1534|1598|鉄
+柴田勝家|oda|90|92|55|60|1522|1590|騎
+丹羽長秀|oda|80|72|74|86|1535|1585|政
+木下秀吉|oda|86|60|95|94|1537|1598|謀
+前田利家|oda|82|86|60|74|1538|1599
+佐久間信盛|oda|70|66|62|70|1528|1582|守
+池田恒興|oda|72|74|55|60|1536|1590
+森可成|oda|78|85|52|54|1523|1580|騎
+滝川一益|oda|85|80|82|70|1525|1586|鉄
+河尻秀隆|oda|72|74|55|60|1527|1590
+佐々成政|oda|78|82|60|66|1536|1588|鉄
+織田信忠|oda|74|70|68|72|1557|1610||1572
+今川義元|imagawa|85|70|82|88|1519|1580|政
+今川氏真|imagawa|30|35|50|55|1538|1615
+松平元康|imagawa|92|78|85|92|1543|1616|守
+朝比奈泰朝|imagawa|72|74|52|50|1538|1600
+岡部元信|imagawa|76|80|60|50|1520|1585|守
+鵜殿長照|imagawa|60|62|48|50|1520|1580
+酒井忠次|imagawa|85|78|74|72|1527|1596
+石川数正|imagawa|70|60|76|78|1533|1593
+本多忠勝|imagawa|92|99|60|50|1548|1610|騎|1561
+榊原康政|imagawa|82|82|66|70|1548|1606||1563
+武田信玄|takeda|96|88|95|94|1521|1576|騎
+武田信繁|takeda|82|80|80|82|1525|1580
+山本勘助|takeda|72|70|94|70|1493|1566|謀
+馬場信春|takeda|88|86|72|70|1515|1582|守
+高坂昌信|takeda|86|78|80|76|1527|1578|守
+山県昌景|takeda|90|92|68|60|1529|1590|騎
+内藤昌豊|takeda|84|78|72|80|1522|1585
+飯富虎昌|takeda|82|86|50|50|1504|1566|騎
+真田幸隆|takeda|80|72|92|78|1513|1574|謀
+秋山信友|takeda|80|80|72|66|1531|1580
+真田昌幸|takeda|88|76|96|84|1547|1611|謀|1561
+武田勝頼|takeda|86|90|60|50|1546|1600|騎|1562
+真田幸村|*|93|92|85|60|1567|1625|騎|1582|北信濃
+真田信之|*|84|76|78|84|1566|1658|守|1581|北信濃
+上杉謙信|uesugi|99|98|85|60|1530|1578|騎
+柿崎景家|uesugi|82|90|50|45|1513|1575|騎
+直江景綱|uesugi|72|60|80|84|1509|1577|政
+宇佐美定満|uesugi|76|66|86|70|1489|1564|謀
+甘粕景持|uesugi|76|80|56|52|1530|1604
+斎藤朝信|uesugi|82|80|70|70|1527|1592
+本庄繁長|uesugi|82|88|62|50|1540|1614
+村上義清|uesugi|80|86|60|55|1501|1573|騎
+上杉景勝|uesugi|80|76|70|72|1556|1623|守|1570
+直江兼続|*|78|72|92|92|1560|1620|政|1575|越後
+北条氏康|hojo|92|86|90|94|1515|1571|守
+北条氏政|hojo|72|66|70|76|1538|1595
+北条綱成|hojo|86|92|60|55|1515|1587|騎
+北条氏照|hojo|78|76|70|72|1540|1595
+北条氏邦|hojo|74|74|64|66|1541|1597
+北条幻庵|hojo|60|40|88|82|1493|1589|謀
+松田憲秀|hojo|66|60|66|72|1530|1590
+大道寺政繁|hojo|70|68|64|74|1533|1595|政
+風魔小太郎|hojo|70|82|84|40|1530|1603|謀
+北条氏規|hojo|70|66|74|78|1545|1600
+斎藤義龍|saito|84|80|76|74|1527|1561
+斎藤龍興|saito|40|45|40|35|1548|1600
+竹中半兵衛|saito|80|50|98|84|1544|1579|謀
+稲葉一鉄|saito|80|82|66|70|1515|1589
+安藤守就|saito|72|70|70|66|1503|1582
+氏家卜全|saito|74|72|64|68|1512|1575
+日根野弘就|saito|70|74|54|56|1518|1602
+長井道利|saito|64|66|66|60|1520|1575
+浅井長政|azai|84|82|70|74|1545|1590
+浅井久政|azai|40|40|50|60|1526|1580
+磯野員昌|azai|82|88|54|50|1523|1590|騎
+遠藤直経|azai|70|76|72|50|1531|1585
+赤尾清綱|azai|70|72|66|64|1514|1580
+海北綱親|azai|72|76|56|50|1510|1580
+藤堂高虎|*|80|84|72|88|1556|1630|守|1572|北近江
+石田三成|*|64|50|90|96|1560|1620|政|1574|北近江
+大谷吉継|*|78|64|88|84|1559|1610|謀|1576|越前
+六角義賢|rokkaku|74|70|72|70|1521|1598
+六角義治|rokkaku|50|50|54|52|1545|1612
+蒲生賢秀|rokkaku|70|70|64|68|1534|1584
+後藤賢豊|rokkaku|68|60|66|76|1520|1580|政
+進藤賢盛|rokkaku|64|60|66|70|1530|1590
+蒲生氏郷|*|88|82|80|84|1556|1595|政|1568|南近江
+朝倉義景|asakura|56|50|64|70|1533|1585
+朝倉景紀|asakura|74|72|60|60|1505|1570
+朝倉景健|asakura|70|72|54|56|1536|1585
+真柄直隆|asakura|70|94|30|30|1536|1580|騎
+山崎吉家|asakura|72|72|66|62|1520|1580
+前波吉継|asakura|60|62|58|56|1530|1580
+三好長慶|miyoshi|88|74|86|90|1522|1564|政
+三好義賢|miyoshi|82|74|76|78|1527|1575
+安宅冬康|miyoshi|76|70|70|76|1528|1575
+十河一存|miyoshi|80|92|50|52|1532|1561|騎
+松永久秀|miyoshi|80|66|94|88|1508|1577|謀
+三好長逸|miyoshi|70|66|68|70|1510|1580
+三好政康|miyoshi|68|72|56|56|1528|1615
+岩成友通|miyoshi|70|74|56|56|1530|1580
+篠原長房|miyoshi|80|74|76|80|1530|1580
+内藤宗勝|miyoshi|78|80|66|60|1525|1570
+三好義継|miyoshi|55|58|52|56|1549|1580||1563
+小西行長|*|72|64|76|82|1558|1615||1577|和泉
+筒井順慶|tsutsui|64|58|70|72|1549|1584
+島左近|tsutsui|86|86|82|70|1540|1610
+松倉重信|tsutsui|66|70|56|56|1538|1593
+筒井順政|tsutsui|64|60|64|66|1520|1564
+本願寺顕如|honganji|70|40|88|90|1543|1592|政
+下間頼廉|honganji|82|78|72|70|1537|1626|守
+七里頼周|honganji|68|72|60|50|1517|1576
+杉浦玄任|honganji|70|74|56|50|1520|1575
+下間頼照|honganji|70|68|60|60|1516|1575
+畠山義綱|hatakeyama|58|52|64|66|1525|1593
+温井景隆|hatakeyama|62|64|60|60|1540|1585
+長続連|hatakeyama|70|66|70|70|1514|1577
+遊佐続光|hatakeyama|60|58|68|64|1514|1581
+神保長職|jinbo|66|64|66|64|1510|1572
+椎名康胤|jinbo|64|66|58|56|1520|1576
+寺島職定|jinbo|58|60|60|60|1520|1580
+姉小路頼綱|anegakoji|64|64|70|66|1540|1587
+三木良頼|anegakoji|60|56|66|68|1520|1572
+江馬輝盛|anegakoji|62|70|50|50|1535|1582
+北畠具教|kitabatake|72|88|66|64|1528|1585|騎
+北畠具房|kitabatake|40|40|44|50|1547|1580
+鳥屋尾満栄|kitabatake|66|60|70|68|1520|1580
+木造具政|kitabatake|62|64|60|60|1530|1596
+波多野秀治|hatano|74|70|66|66|1529|1585|守
+赤井直正|hatano|86|88|72|60|1529|1578|騎
+波多野秀尚|hatano|62|64|54|54|1532|1585
+籾井教業|hatano|66|76|50|46|1530|1576
+山名祐豊|yamana|60|54|62|66|1511|1580
+山名豊国|yamana|56|50|66|66|1548|1626
+垣屋続成|yamana|64|66|54|54|1510|1580
+武田高信|yamana|72|74|64|56|1529|1580
+小寺政職|kodera|56|52|58|62|1529|1584
+黒田孝高|kodera|86|70|98|90|1546|1604|謀
+黒田職隆|kodera|66|62|70|74|1524|1585|政
+別所安治|kodera|66|64|60|66|1532|1570
+黒田長政|*|84|82|74|76|1568|1623||1583|播磨
+浦上宗景|urakami|70|66|74|70|1520|1585
+宇喜多直家|urakami|80|70|96|88|1529|1581|謀
+明石行雄|urakami|66|62|70|72|1530|1600
+戸川秀安|urakami|72|74|58|60|1538|1597
+延原景能|urakami|66|72|54|52|1530|1586
+宇喜多秀家|*|74|70|60|66|1572|1655||1587|備前
+三村家親|mimura|78|76|66|68|1517|1576
+三村元親|mimura|68|70|56|58|1535|1580
+石川久智|mimura|60|62|54|56|1520|1580
+尼子晴久|amago|82|76|70|72|1514|1561
+尼子義久|amago|56|54|52|58|1540|1610
+山中鹿介|amago|82|92|70|60|1545|1590|騎
+尼子倫久|amago|58|60|54|56|1546|1623
+宇山久兼|amago|64|62|64|70|1510|1570|政
+本城常光|amago|74|80|56|50|1513|1570
+立原久綱|amago|68|66|70|68|1531|1613
+亀井茲矩|*|70|68|72|80|1557|1612|政|1570|出雲
+毛利元就|mori|92|74|99|92|1497|1571|謀
+毛利隆元|mori|62|56|66|82|1523|1575|政
+吉川元春|mori|94|90|72|60|1530|1586|騎
+小早川隆景|mori|86|72|94|92|1533|1597|謀
+宍戸隆家|mori|64|66|60|64|1518|1592
+口羽通良|mori|64|60|70|70|1513|1582
+福原貞俊|mori|66|60|66|74|1512|1593|政
+熊谷信直|mori|74|82|50|50|1507|1593
+児玉就忠|mori|60|56|70|76|1506|1565
+村上武吉|mori|76|78|72|66|1533|1604
+毛利輝元|mori|64|62|62|68|1553|1625||1565
+河野通宣|kono|56|52|58|60|1530|1581
+来島通康|kono|70|72|60|60|1519|1567
+平岡房実|kono|66|64|64|64|1513|1570
+西園寺公広|kono|58|54|60|62|1537|1588
+長宗我部元親|chosokabe|88|82|86|86|1539|1599
+吉良親貞|chosokabe|76|74|68|64|1541|1576
+香宗我部親泰|chosokabe|74|70|76|78|1543|1593
+谷忠澄|chosokabe|60|54|74|76|1534|1600|政
+久武親信|chosokabe|70|72|64|60|1530|1579
+福留親政|chosokabe|70|82|50|50|1511|1577
+長宗我部信親|chosokabe|84|82|66|64|1565|1600||1580
+大友宗麟|otomo|76|60|72|80|1530|1587
+立花道雪|otomo|96|90|82|72|1513|1585|騎
+高橋紹運|otomo|90|86|76|70|1548|1600|守|1562
+吉弘鑑理|otomo|76|72|66|66|1514|1571
+臼杵鑑速|otomo|72|66|74|78|1519|1575
+吉岡長増|otomo|66|50|82|84|1500|1573|政
+田北鑑重|otomo|66|70|56|56|1520|1580
+立花宗茂|*|94|96|74|70|1567|1643|騎|1582|豊後
+龍造寺隆信|ryuzoji|88|88|70|66|1529|1590
+鍋島直茂|ryuzoji|86|76|90|90|1538|1618|政
+成松信勝|ryuzoji|70|82|48|44|1540|1595
+江里口信常|ryuzoji|68|86|40|40|1544|1595
+百武賢兼|ryuzoji|70|82|50|46|1540|1595
+円城寺信胤|ryuzoji|68|74|56|50|1540|1595
+木下昌直|ryuzoji|68|76|52|50|1530|1595
+相良義陽|sagara|70|66|66|72|1544|1590
+深水長智|sagara|60|50|74|80|1531|1588|政
+犬童頼安|sagara|66|70|58|56|1520|1593
+伊東義祐|ito|66|60|64|66|1512|1585
+伊東祐安|ito|68|70|56|56|1530|1575
+落合兼朝|ito|60|62|54|56|1530|1580
+伊東祐兵|ito|64|62|60|66|1559|1600||1574
+島津貴久|shimazu|80|74|76|80|1514|1571
+島津義久|shimazu|86|70|84|86|1533|1611|政
+島津義弘|shimazu|96|96|74|66|1535|1619|騎
+島津歳久|shimazu|78|74|82|70|1537|1592
+島津家久|shimazu|90|82|86|60|1547|1590|謀
+伊集院忠棟|shimazu|66|60|76|82|1540|1599|政
+新納忠元|shimazu|82|84|66|60|1526|1611
+島津豊久|*|82|86|56|50|1570|1620|騎|1585|薩摩
+里見義堯|satomi|82|74|76|80|1507|1574
+里見義弘|satomi|76|74|64|66|1530|1578
+正木時茂|satomi|82|90|56|50|1513|1570|騎
+正木憲時|satomi|70|76|56|50|1540|1585
+土岐為頼|satomi|60|62|60|60|1530|1590
+佐竹義昭|satake|72|66|70|74|1531|1565
+佐竹義重|satake|88|90|74|72|1547|1612|騎
+和田昭為|satake|60|56|72|74|1532|1618|政
+太田資正|satake|80|72|80|70|1522|1591|謀
+真壁氏幹|satake|72|88|50|50|1550|1622||1566
+長野業正|nagano|82|76|76|72|1491|1561|守
+長野業盛|nagano|64|70|56|54|1544|1590
+上泉信綱|nagano|76|98|64|50|1508|1577|騎
+藤井友忠|nagano|60|68|50|50|1520|1570
+宇都宮広綱|utsunomiya|58|54|60|62|1545|1576
+芳賀高定|utsunomiya|66|60|80|76|1520|1588|謀
+那須資胤|utsunomiya|66|66|60|64|1530|1583
+宇都宮国綱|utsunomiya|62|64|58|58|1568|1608||1576
+蘆名盛氏|ashina|82|72|80|84|1521|1580|政
+蘆名盛興|ashina|54|50|50|52|1547|1574
+金上盛備|ashina|70|64|80|76|1527|1589|謀
+佐瀬種常|ashina|64|70|50|50|1520|1589
+富田氏実|ashina|66|72|54|56|1530|1589
+伊達晴宗|date|70|64|70|72|1519|1578
+伊達輝宗|date|72|66|72|78|1544|1585|政
+鬼庭良直|date|70|72|60|66|1513|1586
+遠藤基信|date|56|50|78|82|1532|1585|政
+伊達政宗|*|92|84|90|88|1567|1636|鉄|1581|陸前
+片倉景綱|*|78|66|90|84|1557|1615|謀|1575|陸前
+伊達成実|*|84|90|60|52|1568|1646|騎|1582|陸前
+最上義守|mogami|62|56|64|66|1521|1590
+最上義光|mogami|86|76|92|84|1546|1614|謀
+氏家守棟|mogami|64|60|76|70|1520|1590
+志村光安|mogami|66|68|60|60|1540|1611
+延沢満延|mogami|72|92|40|40|1544|1591|騎
+南部晴政|nanbu|80|76|70|72|1517|1582
+北信愛|nanbu|70|66|70|72|1523|1613|政
+九戸政実|nanbu|84|86|64|56|1536|1591|騎
+南部信直|nanbu|76|70|74|76|1546|1599||1561
+大浦為信|*|84|78|82|80|1550|1608|謀|1567|陸奥
+安東愛季|ando|82|74|82|80|1539|1587
+浅利則祐|ando|60|66|50|50|1530|1570
+豊島玄蕃|ando|58|64|52|50|1530|1580
+明智光秀|ronin|86|74|90|88|1528|1592|鉄|1560|越前
+雑賀孫一|ronin|80|84|72|52|1534|1589|鉄|1560|紀伊
+甲斐宗運|ronin|86|82|84|72|1515|1585|謀|1560|肥後
+前田慶次|ronin|76|94|72|50|1541|1612|騎|1560|加賀
+柳生宗厳|ronin|64|92|70|60|1527|1606||1560|大和
+細川藤孝|ronin|70|64|86|88|1534|1610|政|1560|山城
+加藤清正|*|88|92|66|80|1562|1611|守|1577|尾張
+福島正則|*|84|92|46|50|1561|1624|騎|1577|尾張
+井伊直政|*|88|90|62|70|1561|1602|騎|1575|遠江
+`;
+
+const SEASONS = ['春','夏','秋','冬'];
+const TRAIT_DESC = {騎:'突撃が強力',鉄:'射撃が強力',謀:'計略が成功しやすい',守:'籠城・築城に強い',政:'内政の効果が高い'};
+// ================= 基本ユーティリティ =================
+const R = Math.random;
+const rnd = (a, b) => a + R() * (b - a);
+const ri = (a, b) => Math.floor(rnd(a, b + 1));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pick = a => a[Math.floor(R() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.round(n).toLocaleString();
+
+const NAMES = GEO.names, NP = NAMES.length, PIX = {};
+NAMES.forEach((n, i) => PIX[n] = i);
+const ADJ = NAMES.map(() => []);
+GEO.adj.forEach(([a, b]) => { ADJ[a].push(b); ADJ[b].push(a); });
+const KOKU = NAMES.map(n => PROV_DATA[n][0]);
+const GUN_PROV = new Set(['和泉', '北近江', '紀伊', '豊後', '薩摩', '尾張'].map(n => PIX[n]));
+
+const SURN = '佐藤 鈴木 高橋 田中 渡辺 伊藤 山本 中村 小林 加藤 吉田 山田 佐々木 山口 松本 井上 木村 林 清水 山崎 森 池田 橋本 阿部 石川 前田 藤田 小川 岡田 後藤 長谷川 村上 近藤 石井 坂本 遠藤 青木 藤井 西村 福田 太田 三浦 岡本 松田 中川 原田 小野 竹内 金子 和田 中野 杉山 増田 平野 大塚 久保 松井 岩崎 野口 桜井 内田 菅沼 奥平 戸田 水野 大久保 本間 安田 新発田 大石 千坂 布施 寺沢 秋山 小幡 穴山 跡部'.split(' ');
+const GN1 = '信政忠景家元秀勝重直光長義頼昌盛康高氏宗正資吉清利満行成貞為'.split('');
+const GN2 = '信政忠景家元秀勝重直光長義頼昌盛康高氏宗正資吉清利満行成貞為綱久房興定春範安友隆堅通'.split('');
+
+let S = null;
+const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+
+// ================= 新規ゲーム =================
+function newGame(clanId, diff, life) {
+  S = { v: 1, year: 1560, season: 0, turn: 0, player: clanId, diff, life, provs: [], clans: {}, gens: [], rel: {}, ally: {}, truce: {}, log: [], news: [], dipLeft: 2, over: false, nextGid: 0 };
+  NAMES.forEach((n, i) => {
+    const d = PROV_DATA[n], k = d[0];
+    const com = Math.round(k * 0.45 + d[2] + 4);
+    S.provs.push({ id: i, owner: null, farm: k, farmMax: Math.round(k * 2.2 + 10), com, comMax: Math.round(com * 1.8 + 20),
+      def: d[1], loyal: 55, troops: Math.round(k * 50 + 400), train: 40, guns: d[3], man: Math.round(k * 50), deleg: false, done: {} });
+  });
+  for (const id in CLAN_DATA) {
+    const [name, color, mon, provs, aggr] = CLAN_DATA[id];
+    const c = { id, name, color, mon, aggr, gold: 0, rice: 0, alive: true, leader: -1, cap: PIX[provs[0]] };
+    S.clans[id] = c;
+    provs.forEach(pn => { const p = S.provs[PIX[pn]]; p.owner = id; p.troops = Math.round(KOKU[p.id] * 85 + 600); p.loyal = 65; p.train = 50; });
+  }
+  // 武将
+  GEN_RAW.trim().split('\n').forEach(line => {
+    const f = line.split('|');
+    const g = { id: S.nextGid++, name: f[0], clan: f[1], lead: +f[2], war: +f[3], int: +f[4], pol: +f[5], birth: +f[6], death: +f[7],
+      trait: f[8] || '', appear: +(f[9] || 1560), home: f[10] ? PIX[f[10]] : -1, loc: -1, loyal: ri(72, 95), acted: false, st: 'active' };
+    if (g.clan === 'ronin') { g.clan = null; g.st = 'ronin'; g.loc = g.home; }
+    else if (g.clan === '*' || g.appear > 1560) { g.st = 'unborn'; if (g.clan === '*') g.clan = null; }
+    S.gens.push(g);
+  });
+  for (const id in S.clans) {
+    const c = S.clans[id], gs = S.gens.filter(g => g.clan === id && g.st === 'active');
+    const pv = clanProvs(id);
+    gs.forEach((g, i) => { g.loc = i === 0 ? c.cap : pv[i % pv.length].id; });
+    if (gs[0]) { c.leader = gs[0].id; gs[0].loyal = 100; }
+    c.gold = Math.round(500 + pv.reduce((s, p) => s + p.com, 0) * 12);
+    c.rice = Math.round(1500 + pv.reduce((s, p) => s + p.farm, 0) * 45);
+  }
+  S.gens.filter(g => g.st === 'unborn' && g.clan && S.clans[g.clan]).forEach(g => { if (g.home < 0) g.home = S.clans[g.clan].cap; });
+  // 関係
+  const ids = Object.keys(S.clans);
+  ids.forEach(a => ids.forEach(b => { if (a < b) S.rel[key(a, b)] = 50; }));
+  ids.forEach(a => ids.forEach(b => { if (a < b && areNeighbors(a, b)) S.rel[key(a, b)] = 38; }));
+  const setRel = (a, b, v) => S.rel[key(a, b)] = v;
+  [['takeda', 'hojo'], ['takeda', 'imagawa'], ['hojo', 'imagawa'], ['azai', 'asakura'], ['mori', 'kono']].forEach(([a, b]) => { S.ally[key(a, b)] = true; setRel(a, b, 80); });
+  [['oda', 'saito', 20], ['oda', 'imagawa', 15], ['takeda', 'uesugi', 12], ['uesugi', 'hojo', 18], ['mori', 'amago', 15], ['otomo', 'mori', 25],
+   ['shimazu', 'ito', 20], ['satomi', 'hojo', 15], ['azai', 'rokkaku', 22], ['ryuzoji', 'otomo', 30], ['date', 'mogami', 45], ['urakami', 'amago', 30]].forEach(([a, b, v]) => setRel(a, b, v));
+  addLog(`${S.clans[clanId].name}家 当主 ${leaderOf(clanId).name}、天下を望む。`);
+  // 一般武将が少ない家を補充
+  for (const id in S.clans) { while (clanGens(id).length < 3) makeGeneric(id, S.clans[id].cap); }
+  for (let i = 0; i < 6; i++) makeGeneric(null, ri(0, NP - 1));
+  return S;
+}
+
+function makeGeneric(clan, loc, lo = 38, hi = 72) {
+  const g = { id: S.nextGid++, name: pick(SURN) + pick(GN1) + pick(GN2), clan, lead: ri(lo, hi), war: ri(lo, hi), int: ri(lo, hi), pol: ri(lo, hi),
+    birth: S.year - ri(18, 40), death: S.year + ri(15, 40), trait: '', appear: S.year, home: loc, loc, loyal: ri(60, 85), acted: false, st: clan ? 'active' : 'ronin', generic: true };
+  S.gens.push(g); return g;
+}
+
+// ================= 参照系 =================
+const P = id => S.provs[id];
+const G = id => S.gens[id];
+const C = id => S.clans[id];
+const clanProvs = c => S.provs.filter(p => p.owner === c);
+const clanGens = c => S.gens.filter(g => g.clan === c && g.st === 'active');
+const provGens = p => S.gens.filter(g => g.st === 'active' && g.loc === p && g.clan === S.provs[p].owner);
+const provRonin = p => S.gens.filter(g => g.st === 'ronin' && g.loc === p);
+const leaderOf = c => S.gens[S.clans[c].leader] || clanGens(c)[0];
+const clanTroops = c => clanProvs(c).reduce((s, p) => s + p.troops, 0);
+const clanKoku = c => clanProvs(c).reduce((s, p) => s + p.farm, 0);
+const clanName = c => c ? S.clans[c].name : '国人衆';
+const clanColor = c => c ? S.clans[c].color : '#8a7f6a';
+const rel = (a, b) => (a && b && a !== b) ? S.rel[key(a, b)] ?? 50 : 100;
+const addRel = (a, b, v) => { if (a && b && a !== b) S.rel[key(a, b)] = clamp(rel(a, b) + v, 0, 100); };
+const isAlly = (a, b) => !!(a && b && S.ally[key(a, b)]);
+const truceLeft = (a, b) => (a && b) ? Math.max(0, (S.truce[key(a, b)] || 0) - S.turn) : 0;
+const hostile = (a, b) => a !== b && !isAlly(a, b) && !truceLeft(a, b);
+const dateStr = () => `${S.year}年 ${SEASONS[S.season]}`;
+function areNeighbors(a, b) { return clanProvs(a).some(p => ADJ[p.id].some(q => S.provs[q].owner === b)); }
+function borderProv(p) { return ADJ[p.id].some(q => S.provs[q].owner !== p.owner); }
+function enemyBorder(p) { return ADJ[p.id].some(q => { const o = S.provs[q].owner; return o !== p.owner && (o === null || hostile(p.owner, o)); }); }
+function addLog(m) { S.log.push({ t: S ? dateStr() : '', m }); if (S.log.length > 300) S.log.shift(); }
+function news(m, mine) { S.news.push(m); addLog(m); }
+function age(g) { return S.year - g.birth; }
+function reachable(from) { // 自領内で繋がる国
+  const own = S.provs[from].owner, seen = new Set([from]), q = [from];
+  while (q.length) { const x = q.shift(); ADJ[x].forEach(y => { if (!seen.has(y) && S.provs[y].owner === own) { seen.add(y); q.push(y); } }); }
+  seen.delete(from); return [...seen];
+}
+function genPower(g) { return g.lead + g.war * 0.6 + g.int * 0.4; }
+
+// ================= 内政コマンド =================
+const ACTS = {
+  farm: { n: '開墾', d: '石高を上げる（秋の兵糧が増える）' },
+  com: { n: '商業', d: '商業を上げる（毎季節の金が増える）' },
+  def: { n: '築城', d: '城の守りを固める' },
+  recruit: { n: '徴兵', cost: 0, d: '兵を集める（金・民忠）' },
+  train: { n: '訓練', cost: 0, d: '兵の練度を上げる' },
+  alms: { n: '施し', cost: 0, d: '兵糧を配り民忠を上げる（兵糧400）' },
+  guns: { n: '鉄砲', d: '鉄砲100挺を買う（金400）' },
+};
+function polMul(g) { return (g.trait === '政' ? 1.3 : 1); }
+function recruitAmt(g, p) { return Math.round(Math.min(p.man, 300 + g.lead * 6)); }
+function costOf(act, p) {
+  switch (act) {
+    case 'farm': return Math.round(60 + p.farm * 1.3);
+    case 'com': return Math.round(60 + p.com * 1.3);
+    case 'def': return Math.round(80 + p.def * 2);
+    case 'guns': return 400;
+    case 'alms': return 0;
+  }
+  return 0;
+}
+function canAct(act, g, p) {
+  const c = S.clans[p.owner];
+  if (!c || (p.done && p.done[act])) return false;
+  const cost = costOf(act, p);
+  switch (act) {
+    case 'farm': return c.gold >= cost && p.farm < p.farmMax;
+    case 'com': return c.gold >= cost && p.com < p.comMax;
+    case 'def': return c.gold >= cost && p.def < 100;
+    case 'recruit': { const a = recruitAmt(g, p); return a >= 50 && c.gold >= a * 0.5; }
+    case 'train': return p.troops > 0 && p.train < 100;
+    case 'alms': return c.rice >= 400 && p.loyal < 100;
+    case 'guns': return c.gold >= cost && (GUN_PROV.has(p.id) || p.com >= 45) && p.guns < p.troops;
+  }
+  return false;
+}
+function doAct(act, g, p) {
+  const c = S.clans[p.owner]; let m = '';
+  const cost = costOf(act, p);
+  const v = (stat, cur, max) => Math.max(1, Math.round((1.5 + stat / 30) * rnd(0.8, 1.2) * polMul(g) * (1.25 - cur / max * 0.6)));
+  switch (act) {
+    case 'farm': { c.gold -= cost; const d = Math.min(p.farmMax - p.farm, v(g.pol, p.farm, p.farmMax)); p.farm += d; m = `石高 +${d}`; break; }
+    case 'com': { c.gold -= cost; const d = Math.min(p.comMax - p.com, v(g.pol, p.com, p.comMax)); p.com += d; m = `商業 +${d}`; break; }
+    case 'def': { c.gold -= cost; const d = Math.min(100 - p.def, Math.round((2 + g.lead / 25) * rnd(0.8, 1.2) * (g.trait === '守' ? 1.4 : 1))); p.def += d; m = `城防御 +${d}`; break; }
+    case 'recruit': { const a = recruitAmt(g, p); c.gold -= Math.round(a * 0.5); p.train = Math.round((p.train * p.troops + 25 * a) / (p.troops + a)); p.troops += a; p.man -= a; p.loyal = Math.max(0, p.loyal - Math.round(a / 180)); m = `兵 +${a}`; break; }
+    case 'train': { const d = Math.min(100 - p.train, Math.round((6 + g.lead / 9) * rnd(0.8, 1.2))); p.train += d; m = `練度 +${d}`; break; }
+    case 'alms': { c.rice -= 400; const d = Math.min(100 - p.loyal, Math.round((4 + g.pol / 15) * rnd(0.8, 1.2) * polMul(g))); p.loyal += d; m = `民忠 +${d}`; break; }
+    case 'guns': { c.gold -= cost; p.guns += 100; m = `鉄砲 +100`; break; }
+  }
+  g.acted = true;
+  (p.done || (p.done = {}))[act] = true;
+  return m;
+}
+
+// 自動内政（AIと委任で使用）
+function autoDomestic(p, isAI) {
+  const c = S.clans[p.owner]; if (!c) return;
+  const gens = provGens(p.id).filter(g => !g.acted).sort((a, b) => b.pol - a.pol);
+  const border = enemyBorder(p);
+  const reserve = isAI ? 150 : 300;
+  const tgtTroops = border ? KOKU[p.id] * 120 + 2500 : KOKU[p.id] * 40 + 500;
+  for (const g of gens) {
+    let act = null;
+    const ok = a => canAct(a, g, p) && (costOf(a, p) === 0 || c.gold - costOf(a, p) >= reserve);
+    if (p.loyal < 40 && ok('alms') && c.rice > 1500) act = 'alms';
+    else if ((p.troops < tgtTroops && c.gold > 600 || c.gold > 2500) && ok('recruit') && p.loyal > 35 && c.rice > (clanTroops(p.owner) + 800) * 0.1 * (isAI ? 3 : 5)) act = 'recruit';
+    else if (border && p.train < 70 && p.troops > 800) act = 'train';
+    else {
+      const opts = [];
+      if (ok('farm')) opts.push(['farm', 1 - p.farm / p.farmMax + 0.1]);
+      if (ok('com')) opts.push(['com', (1 - p.com / p.comMax) * 0.9 + 0.05]);
+      if (ok('def') && border) opts.push(['def', (1 - p.def / 100) * 0.6]);
+      if (ok('guns') && border && p.guns < p.troops * 0.25 && (isAI || c.gold > 2000)) opts.push(['guns', 0.3]);
+      opts.sort((a, b) => b[1] - a[1]);
+      if (opts.length) act = opts[0][0];
+      else if (canAct('train', g, p)) act = 'train';
+    }
+    if (act) doAct(act, g, p); else break;
+  }
+}
+
+// ================= 登用・引き抜き =================
+function recruitChance(g, t, captive) {
+  let p = 0.4 + (g.pol + g.int - 120) / 280;
+  const ldr = leaderOf(g.clan); if (ldr) p += (ldr.pol - 60) / 400;
+  if (captive) p -= 0.1;
+  if (isFormerLord(t)) p -= 0.3;
+  return clamp(p, 0.05, 0.92);
+}
+function isFormerLord(t) { return Object.values(S.clans).some(c => c.leader === t.id); }
+function poachChance(g, t) {
+  if (isFormerLord(t)) return 0;
+  return clamp((88 - t.loyal) / 110 + (g.int - 65) / 220, 0.02, 0.7);
+}
+function joinClan(t, clan, loc) { t.clan = clan; t.st = 'active'; t.loc = loc; t.loyal = ri(55, 70); t.acted = true; }
+
+// ================= 進軍・戦後処理 =================
+function applyBattle(B, res) {
+  const atk = B.atk, q = P(B.dst), src = P(B.src), prev = q.owner;
+  const msgs = [];
+  const atkGens = B.A.filter(u => u.g.id >= 0).map(u => u.g);
+  atkGens.forEach(g => g.acted = true);
+  if (prev) { addRel(atk, prev, -18); }
+  const captives = [];
+  if (res.win === 'atk') {
+    q.owner = atk; q.troops = res.atkSurv; q.guns = res.atkGuns; q.loyal = Math.max(15, q.loyal - 15); q.train = res.atkTrain; q.deleg = false;
+    q.def = B.siege ? Math.max(15, Math.round(B.castle / B.castleMax * q.def + 10)) : q.def;
+    atkGens.forEach(g => g.loc = q.id);
+    // 防衛側武将
+    const flee = prev ? ADJ[q.id].filter(x => S.provs[x].owner === prev) : [];
+    B.D.forEach(u => {
+      if (u.g.id < 0) return;
+      const g = u.g; const cp = B.siege ? 0.45 : (u.dead ? 0.35 : 0.15);
+      if (!flee.length || R() < cp) { captives.push(g); g.st = 'captive'; g.captor = atk; }
+      else { g.loc = pick(flee); }
+    });
+    if (flee.length && res.defSurv > 0) { const f = P(pick(flee)); f.troops += Math.round(res.defSurv * 0.5); }
+    // 防衛国にいた戦わなかった武将（同国の他の者）
+    S.gens.filter(g => g.st === 'active' && g.loc === q.id && g.clan === prev).forEach(g => {
+      if (flee.length) g.loc = pick(flee); else { captives.push(g); g.st = 'captive'; g.captor = atk; }
+    });
+    msgs.push(`${clanName(atk)}軍が${NAMES[q.id]}を攻略！`);
+    if (prev && clanProvs(prev).length === 0) destroyClan(prev, atk, captives, msgs);
+  } else {
+    q.troops = res.defSurv; q.guns = res.defGuns;
+    if (B.siege) q.def = Math.max(10, Math.round(q.def * (0.5 + 0.5 * B.castle / B.castleMax)));
+    src.troops += res.atkSurv; src.guns += res.atkGuns;
+    B.A.forEach(u => { if (u.g.id >= 0 && u.dead && R() < 0.12 && !isFormerLord(u.g) && prev) { captives.push(u.g); u.g.st = 'captive'; u.g.captor = prev; } });
+    msgs.push(`${NAMES[q.id]}の${clanName(prev)}軍が${clanName(atk)}軍を撃退。`);
+  }
+  // 当主が捕らわれた家の後継
+  for (const id in S.clans) { const c = S.clans[id]; if (c.alive && S.gens[c.leader] && S.gens[c.leader].st !== 'active') succession(id); }
+  msgs.forEach(m => news(m));
+  return captives;
+}
+
+function destroyClan(c, by, captives, msgs) {
+  const cl = S.clans[c]; cl.alive = false;
+  msgs.push(`${cl.name}家は${clanName(by)}家に滅ぼされた。`);
+  S.gens.filter(g => g.clan === c && g.st === 'active').forEach(g => {
+    if (R() < 0.5) { g.st = 'captive'; g.captor = by; captives.push(g); }
+    else { g.st = 'ronin'; g.clan = null; g.loc = ri(0, NP - 1); }
+  });
+  for (const k in S.ally) if (k.split('|').includes(c)) delete S.ally[k];
+}
+
+function succession(c) {
+  const cl = S.clans[c], old = S.gens[cl.leader];
+  const gs = clanGens(c); if (!gs.length) { cl.leader = -1; return null; }
+  const fam = old ? old.name.slice(0, 2) : '';
+  gs.sort((a, b) => ((b.name.slice(0, 2) === fam) * 60 + b.lead + b.int + b.pol) - ((a.name.slice(0, 2) === fam) * 60 + a.lead + a.int + a.pol));
+  cl.leader = gs[0].id; gs[0].loyal = 100;
+  news(`${cl.name}家の家督を${gs[0].name}が継いだ。`);
+  return gs[0];
+}
+
+// AIによる捕虜処遇
+function aiCaptives(captor, list) {
+  list.forEach(g => {
+    const r = R();
+    if (!isFormerLord(g) && r < 0.45) { joinClan(g, captor, nearestOwn(captor, g.loc)); }
+    else if (r < (isFormerLord(g) ? 0.6 : 0.85)) { g.st = 'ronin'; g.clan = null; g.loc = ri(0, NP - 1); }
+    else { g.st = 'dead'; news(`${g.name}は${clanName(captor)}家に処断された。`); }
+  });
+}
+function nearestOwn(c, from) {
+  const own = clanProvs(c); if (!own.length) return from;
+  const cap = S.clans[c].cap; if (S.provs[cap] && S.provs[cap].owner === c) return cap;
+  return own[0].id;
+}
+
+// ================= AI =================
+function riceNeed(c) { return (clanTroops(c) + 1500) * 0.1 * 6; }
+function autoMarket(c) { const cl = S.clans[c]; if (cl.rice < riceNeed(c) && cl.gold > 800) { const g = Math.min(cl.gold - 500, Math.round((riceNeed(c) - cl.rice) / 3)); if (g > 0) { cl.gold -= g; cl.rice += g * 3; return g; } } return 0; }
+function aiDomestic(c) { autoMarket(c); clanProvs(c).forEach(p => autoDomestic(p, true)); }
+
+function attackScore(c, p, q) {
+  const gens = provGens(p.id).filter(g => !g.acted);
+  if (!gens.length || p.troops < 900) return null;
+  const sel = gens.sort((a, b) => genPower(b) - genPower(a)).slice(0, 3);
+  const keep = enemyBorderCount(p, q) > 0 ? 0.35 : 0.15;
+  const send = Math.round(p.troops * (1 - keep));
+  const myQ = sel.reduce((s, g) => s + genPower(g), 0) / sel.length / 120;
+  const dg = provGens(q.id); const dq = dg.length ? dg.reduce((s, g) => s + genPower(g), 0) / dg.length / 120 : 0.75;
+  const my = send * (0.6 + myQ) * (0.7 + p.train / 170);
+  const th = (q.troops + 200) * (0.6 + dq) * (0.7 + q.train / 170) * (1 + q.def / 110);
+  return { sel, send, ratio: my / th };
+}
+function enemyBorderCount(p, except) {
+  return ADJ[p.id].filter(x => x !== except.id && S.provs[x].owner !== p.owner && S.provs[x].owner && hostile(p.owner, S.provs[x].owner)).length;
+}
+
+async function aiMilitary(c) {
+  const cl = S.clans[c]; const np = clanProvs(c).length;
+  let attacks = np >= 15 ? 3 : np >= 8 ? 2 : 1;
+  if (S.turn === 0 && R() < 0.6) return;
+  const diffAdj = [0.35, 0.1, -0.08][S.diff];
+  for (let k = 0; k < attacks; k++) {
+    let best = null;
+    for (const p of clanProvs(c)) {
+      for (const qi of ADJ[p.id]) {
+        const q = S.provs[qi];
+        if (q.owner === c) continue;
+        if (q.owner && !hostile(c, q.owner)) continue;
+        const sc = attackScore(c, p, q); if (!sc) continue;
+        let th = 1.25 - cl.aggr * 0.35;
+        if (q.owner === S.player) th += diffAdj;
+        if (!q.owner) th -= 0.05;
+        if (sc.ratio < th) continue;
+        const val = sc.ratio - th + KOKU[qi] / 120 + (q.owner && rel(c, q.owner) < 30 ? 0.15 : 0) + R() * 0.3;
+        if (!best || val > best.val) best = { p, q, sc, val };
+      }
+    }
+    if (!best || R() > cl.aggr + 0.25) break;
+    if (best.q.owner && !S.clans[best.q.owner].alive) break;
+    await launchAttack(c, best.p.id, best.q.id, best.sc.sel, best.sc.send, Math.round(best.p.guns * (best.sc.send / best.p.troops)));
+    if (S.over) return;
+  }
+}
+
+async function launchAttack(c, src, dst, gens, troops, guns) {
+  const p = P(src), q = P(dst);
+  troops = Math.min(troops, p.troops); guns = Math.min(guns || 0, p.guns, troops);
+  p.troops -= troops; p.guns -= guns;
+  // 同盟・停戦破り
+  if (q.owner && (isAlly(c, q.owner) || truceLeft(c, q.owner))) {
+    delete S.ally[key(c, q.owner)]; delete S.truce[key(c, q.owner)];
+    addRel(c, q.owner, -40);
+    Object.keys(S.clans).forEach(o => addRel(c, o, -6));
+    news(`${clanName(c)}家が${clanName(q.owner)}家との盟約を破った！`);
+  }
+  const B = Battle.setup(c, src, dst, gens, troops, guns);
+  const res = await Battle.run(B);
+  const caps = applyBattle(B, res);
+  if (caps.length) {
+    const captor = res.win === 'atk' ? c : q.owner;
+    if (captor === S.player) await UI.handleCaptives(caps); else aiCaptives(captor, caps);
+  }
+  checkOver();
+  return res;
+}
+
+function aiMove(c) {
+  const provs = clanProvs(c);
+  const border = provs.filter(p => enemyBorder(p));
+  if (!border.length) return;
+  // 内地の兵を前線へ
+  provs.filter(p => !enemyBorder(p)).forEach(p => {
+    const extra = p.troops - (KOKU[p.id] * 30 + 400);
+    if (extra < 300) return;
+    const reach = reachable(p.id).map(P).filter(x => enemyBorder(x));
+    if (!reach.length) return;
+    const t = reach.sort((a, b) => a.troops - b.troops)[0];
+    t.troops += Math.round(extra * 0.7); p.troops -= Math.round(extra * 0.7);
+    const gm = Math.round(p.guns * 0.6); t.guns += gm; p.guns -= gm;
+  });
+  // 武将のいない前線へ移動
+  border.filter(p => provGens(p.id).length === 0).forEach(p => {
+    const donors = provs.filter(x => x !== p && provGens(x.id).length > 1 && reachable(x.id).includes(p.id));
+    if (donors.length) { const d = donors[0]; const g = provGens(d.id).sort((a, b) => b.lead - a.lead)[0]; g.loc = p.id; }
+  });
+  // 本拠以外の内地の余剰武将を前線へ
+  provs.filter(p => !enemyBorder(p) && provGens(p.id).length > 2).forEach(p => {
+    const tg = border.filter(b => reachable(p.id).includes(b.id)).sort((a, b) => provGens(a.id).length - provGens(b.id).length)[0];
+    if (tg) { const g = provGens(p.id).sort((a, b) => b.lead - a.lead)[0]; g.loc = tg.id; }
+  });
+}
+
+function aiDiplomacy(c) {
+  const cl = S.clans[c];
+  for (const o in S.clans) {
+    if (o === c || !S.clans[o].alive || o === S.player) continue;
+    if (o < c) continue;
+    const r = rel(c, o);
+    if (!isAlly(c, o) && r >= 72 && R() < 0.06) { S.ally[key(c, o)] = true; news(`${cl.name}家と${S.clans[o].name}家が同盟を結んだ。`); }
+    else if (isAlly(c, o) && r < 35 && R() < 0.2) { delete S.ally[key(c, o)]; news(`${cl.name}家と${S.clans[o].name}家の同盟が破れた。`); }
+    // 関係変化
+    addRel(c, o, areNeighbors(c, o) ? (R() < 0.5 ? -1 : 0) : (R() < 0.3 ? 1 : 0));
+  }
+}
+
+// AI からプレイヤーへの申し出
+async function aiProposals() {
+  const me = S.player; const myPow = clanTroops(me);
+  for (const c in S.clans) {
+    const cl = S.clans[c]; if (!cl.alive || c === me || !areNeighbors(c, me) && R() < 0.7) continue;
+    const r = rel(c, me);
+    if (!isAlly(c, me) && r >= 68 && R() < 0.12) {
+      const ok = await UI.confirm(`${cl.name}家からの使者`, `${leaderOf(c).name}より同盟締結の申し出がありました。<br>受けますか？`, '受ける', '断る');
+      if (ok) { S.ally[key(c, me)] = true; addRel(c, me, 10); news(`${cl.name}家と同盟を結んだ。`); } else addRel(c, me, -8);
+      return;
+    }
+    if (hostile(c, me) && areNeighbors(c, me) && myPow > clanTroops(c) * 1.8 && r >= 25 && R() < 0.1) {
+      const gift = Math.round(clanProvs(c).length * 150 + 200);
+      const ok = await UI.confirm(`${cl.name}家からの使者`, `${leaderOf(c).name}より停戦の申し出（金${gift}の献上）がありました。<br>受けますか？（1年間停戦）`, '受ける', '断る');
+      if (ok) { S.truce[key(c, me)] = S.turn + 4; S.clans[me].gold += gift; cl.gold = Math.max(0, cl.gold - gift); addRel(c, me, 10); news(`${cl.name}家と停戦した。`); }
+      return;
+    }
+  }
+}
+
+// ================= 季節処理 =================
+function economy() {
+  const mul = c => c === S.player ? 1 : [0.9, 1.05, 1.25][S.diff];
+  for (const id in S.clans) {
+    const c = S.clans[id]; if (!c.alive) continue;
+    const pv = clanProvs(id);
+    c.gold += Math.round(pv.reduce((s, p) => s + p.com * 9 * (0.7 + p.loyal / 330), 0) * mul(id));
+    if (S.season === 2) {
+      const harvest = Math.round(pv.reduce((s, p) => s + p.farm * 75 * (0.6 + p.loyal / 250), 0) * mul(id));
+      c.rice += harvest;
+      if (id === S.player) news(`秋の収穫：兵糧 +${fmt(harvest)}`);
+    }
+    const eat = Math.round(pv.reduce((s, p) => s + p.troops, 0) * 0.1);
+    c.rice -= eat;
+    if (c.rice < 0) {
+      c.rice = 0; pv.forEach(p => { p.troops = Math.round(p.troops * 0.88); p.loyal = Math.max(0, p.loyal - 4); });
+      if (id === S.player) news(`兵糧が尽き、兵が逃げ出している！`);
+    }
+  }
+  S.provs.forEach(p => {
+    const k = KOKU[p.id];
+    p.man = Math.min(k * 80 + 500, p.man + Math.round(k * 10 + 60));
+    if (!p.owner) { const cap = k * 50 + 400; if (p.troops < cap) p.troops = Math.min(cap, p.troops + Math.round(k * 6 + 40)); return; }
+    if (p.loyal > 60) p.loyal -= 1; else if (p.loyal < 45) p.loyal += 1;
+    if (p.loyal < 25 && R() < 0.3) {
+      p.troops = Math.round(p.troops * 0.8); p.farm = Math.max(1, p.farm - 3); p.loyal += 10;
+      if (p.owner === S.player) news(`${NAMES[p.id]}で一揆が発生！ 兵と石高が減少した。`);
+    }
+  });
+  if (S.season === 1 && R() < 0.5) {
+    const p = P(ri(0, NP - 1)); const d = Math.max(1, Math.round(p.farm * 0.1)); p.farm -= d;
+    if (p.owner === S.player) news(`${NAMES[p.id]}に台風が襲来。石高 -${d}`);
+  }
+}
+
+function yearly() {
+  S.year++;
+  // 寿命
+  S.gens.forEach(g => {
+    if (g.st !== 'active' && g.st !== 'ronin' && g.st !== 'captive') return;
+    const lim = S.life ? g.death : Math.max(g.death, g.birth + 78);
+    if (S.year >= lim && R() < (S.life ? 0.55 : 0.4)) {
+      const wasLeader = g.clan && S.clans[g.clan] && S.clans[g.clan].leader === g.id;
+      g.st = 'dead';
+      if (g.clan === S.player || wasLeader) news(`${g.name}が死去した（享年${age(g)}）。`);
+      if (wasLeader) succession(g.clan);
+    }
+  });
+  // 元服・登場
+  S.gens.filter(g => g.st === 'unborn' && g.appear <= S.year).forEach(g => {
+    if (g.clan && S.clans[g.clan] && S.clans[g.clan].alive) {
+      g.st = 'active'; g.loc = nearestOwn(g.clan, g.home); g.loyal = ri(80, 95);
+      if (g.clan === S.player) news(`${g.name}が元服し、当家に加わった。`);
+    } else if (g.clan && S.clans[g.clan] && !S.clans[g.clan].alive) {
+      g.clan = null; g.st = 'ronin'; g.loc = g.home >= 0 ? g.home : ri(0, NP - 1);
+    } else {
+      const o = g.home >= 0 ? S.provs[g.home].owner : null;
+      if (o) { g.clan = o; g.st = 'active'; g.loc = g.home; g.loyal = ri(75, 90); if (o === S.player) news(`${g.name}が当家に仕官した。`); }
+      else { g.st = 'ronin'; g.loc = g.home; }
+    }
+  });
+  // 浪人の放浪・新規浪人
+  S.gens.filter(g => g.st === 'ronin').forEach(g => { if (R() < 0.35) g.loc = pick(ADJ[g.loc]); });
+  for (let i = 0; i < 3; i++) makeGeneric(null, ri(0, NP - 1));
+  // 忠誠の変化
+  S.gens.filter(g => g.st === 'active' && S.clans[g.clan] && S.clans[g.clan].leader !== g.id).forEach(g => { g.loyal = clamp(g.loyal - ri(0, 3), 0, 100); });
+}
+
+function seasonalGenEvents() {
+  // 低忠誠の出奔・捕虜の自然解放
+  S.gens.forEach(g => {
+    if (g.st === 'active' && S.clans[g.clan] && S.clans[g.clan].leader !== g.id && g.loyal < 35 && R() < 0.06) {
+      if (g.clan === S.player) news(`${g.name}が出奔した……（忠誠${g.loyal}）`);
+      g.st = 'ronin'; g.clan = null;
+    }
+    if (g.st === 'captive' && R() < 0.1) { g.st = 'ronin'; g.clan = null; }
+  });
+  // 家臣のいない家に一門衆
+  for (const id in S.clans) {
+    const c = S.clans[id];
+    if (!c.alive) continue;
+    if (clanProvs(id).length === 0) { c.alive = false; continue; }
+    if (clanGens(id).length === 0) { const g = makeGeneric(id, clanProvs(id)[0].id, 45, 70); g.loyal = 100; c.leader = g.id; news(`${c.name}家は一門の${g.name}を当主に立てた。`); }
+    else if (!S.gens[c.leader] || S.gens[c.leader].st !== 'active' || S.gens[c.leader].clan !== id) succession(id);
+    // 武将のいない領国に家臣を割り当て
+  }
+}
+
+function checkOver() {
+  if (S.over) return;
+  const mine = clanProvs(S.player).length;
+  if (mine === 0) { S.over = 'lose'; UI.ending(false); }
+  else if (mine === NP) { S.over = 'win'; UI.ending(true); }
+}
+
+const Game = {
+  busy: false,
+  async endTurn() {
+    if (Game.busy || S.over) return;
+    Game.busy = true; UI.closeSheet(); UI.cancelMode();
+    try {
+      S.news = [];
+      // 委任
+      if (clanProvs(S.player).some(p => p.deleg)) { const g = autoMarket(S.player); if (g) news(`委任先の奉行が金${fmt(g)}で兵糧${fmt(g * 3)}を買い付けた。`); }
+      clanProvs(S.player).filter(p => p.deleg).forEach(p => autoDomestic(p, false));
+      // AI
+      const order = shuffle(Object.keys(S.clans).filter(c => c !== S.player && S.clans[c].alive));
+      UI.busyMsg('諸国の大名が動いています…');
+      for (const c of order) {
+        if (!S.clans[c].alive) continue;
+        await aiMilitary(c);
+        if (S.over) return;
+        aiDomestic(c);
+        aiMove(c);
+        aiDiplomacy(c);
+      }
+      UI.busyMsg(null);
+      economy();
+      seasonalGenEvents();
+      S.season++;
+      if (S.season > 3) { S.season = 0; yearly(); }
+      S.turn++;
+      S.dipLeft = 2;
+      S.gens.forEach(g => g.acted = false);
+      S.provs.forEach(p => p.done = {});
+      checkOver(); if (S.over) return;
+      Store.save('auto');
+      UI.refresh();
+      await UI.seasonReport();
+      await aiProposals();
+      UI.refresh();
+    } finally { Game.busy = false; UI.busyMsg(null); }
+  }
+};
+
+// ================= 保存 =================
+const Store = {
+  K: 'sengoku_hadoki_v1_',
+  save(slot) { try { localStorage.setItem(this.K + slot, JSON.stringify(S)); localStorage.setItem(this.K + 'meta_' + slot, JSON.stringify({ d: dateStr(), c: S.clans[S.player].name, n: clanProvs(S.player).length, t: Date.now() })); return true; } catch (e) { return false; } },
+  load(slot) { try { const s = localStorage.getItem(this.K + slot); if (!s) return false; S = JSON.parse(s); return true; } catch (e) { return false; } },
+  meta(slot) { try { return JSON.parse(localStorage.getItem(this.K + 'meta_' + slot) || 'null'); } catch (e) { return null; } },
+};
+// ================= 合戦 =================
+const CMD = {
+  atk: { n: '攻撃', tg: true, d: '通常攻撃。反撃を受ける' },
+  chg: { n: '突撃', tg: true, d: '大打撃だが反撃も大きい（士気30以上）' },
+  sht: { n: '射撃', tg: true, d: '鉄砲で一方的に攻撃（鉄砲が必要）' },
+  sch: { n: '計略', tg: true, d: '知略勝負で敵を混乱させる' },
+  rly: { n: '鼓舞', tg: false, d: '士気を回復する' },
+};
+const Battle = {
+  setup(c, src, dst, gens, troops, guns) {
+    const q = P(dst);
+    const B = { atk: c, def: q.owner, src, dst, A: [], D: [], round: 0, siege: false, log: [], auto: false, ended: false };
+    gens = gens.slice().sort((a, b) => b.lead - a.lead);
+    const wA = gens.reduce((s, g) => s + g.lead + 20, 0);
+    let rest = troops, restG = guns;
+    gens.forEach((g, i) => {
+      const t = i === gens.length - 1 ? rest : Math.round(troops * (g.lead + 20) / wA);
+      const gg = i === gens.length - 1 ? restG : Math.round(guns * (g.lead + 20) / wA);
+      rest -= t; restG -= gg;
+      B.A.push(Battle.unit(g, 'A', t, gg, P(src).train));
+    });
+    let dg = provGens(dst).sort((a, b) => b.lead - a.lead).slice(0, 5);
+    if (!dg.length) dg = [{ id: -1, name: q.owner ? `${NAMES[dst]}守備隊` : `${NAMES[dst]}国人衆`, lead: q.owner ? 45 : 55, war: 55, int: 45, pol: 40, trait: '' }];
+    const wD = dg.reduce((s, g) => s + g.lead + 20, 0);
+    rest = q.troops; restG = Math.min(q.guns, q.troops);
+    dg.forEach((g, i) => {
+      const t = i === dg.length - 1 ? rest : Math.round(q.troops * (g.lead + 20) / wD);
+      const gg = i === dg.length - 1 ? restG : Math.round(Math.min(q.guns, q.troops) * (g.lead + 20) / wD);
+      rest -= t; restG -= gg;
+      B.D.push(Battle.unit(g, 'D', t, gg, q.train));
+    });
+    q.troops = 0; q.guns = 0;
+    B.castleMax = B.castle = q.def * 35 + 400;
+    B.castleDef = q.def;
+    const ps = c === S.player ? 'A' : (q.owner === S.player ? 'D' : null);
+    B.ps = ps;
+    return B;
+  },
+  unit(g, side, troops, guns, train) {
+    return { g, side, troops: Math.max(0, troops), max: Math.max(1, troops), morale: 70 + Math.round((g.lead - 50) / 5), guns: Math.max(0, guns), train, conf: 0, dead: troops <= 0, cmd: 'atk', tgt: null };
+  },
+  pow(u) { return u.troops * (0.5 + u.g.lead / 120 + u.g.war / 300) * (0.7 + u.train / 170) * (0.6 + u.morale / 200); },
+  alive(list) { return list.filter(u => !u.dead); },
+  foes(B, u) { return u.side === 'A' ? B.D : B.A; },
+  // ダメージ適用
+  apply(B, t, n) {
+    n = Math.max(0, Math.min(t.troops, Math.round(n)));
+    const before = t.troops;
+    t.troops -= n;
+    if (before > 0) t.guns = Math.round(t.guns * t.troops / before);
+    t.morale -= n / t.max * 85 * (B.siege && t.side === 'D' ? 0.55 : 1);
+    if (t.troops < t.max * 0.05 + 10 || t.morale <= 0) { t.dead = true; t.morale = Math.max(0, t.morale); }
+    return n;
+  },
+  hit(B, u, t, base, counterMult) {
+    if (t.conf) base *= 1.3;
+    let lost, castleDmg = 0;
+    if (B.siege && t.side === 'D') { castleDmg = base * 0.65; B.castle = Math.max(0, B.castle - castleDmg); lost = base * 0.35 / (1 + B.castleDef / 80); }
+    else if (B.siege && u.side === 'D') lost = base * 1.1;
+    else lost = base;
+    lost = Battle.apply(B, t, lost);
+    let cl = 0;
+    if (counterMult > 0 && !t.dead && !t.conf) {
+      let c = Battle.pow(t) * 0.025 * counterMult * rnd(0.85, 1.15);
+      if (B.siege && t.side === 'D') c *= 0.8;
+      if (B.siege && u.side === 'D') c *= 0.35;
+      cl = Battle.apply(B, u, c);
+    }
+    return { lost, cl, castleDmg: Math.round(castleDmg) };
+  },
+  act(B, u) {
+    const foes = Battle.alive(Battle.foes(B, u));
+    if (!foes.length || u.dead || u.conf) return null;
+    let t = u.tgt && !u.tgt.dead && Battle.foes(B, u).includes(u.tgt) ? u.tgt : (foes[0]);
+    let cmd = u.cmd;
+    if (cmd === 'sht' && u.guns < 10) cmd = 'atk';
+    if (cmd === 'chg' && u.morale < 30) cmd = 'atk';
+    const nm = u.g.name;
+    const r = { u, t, cmd, txt: '' };
+    switch (cmd) {
+      case 'atk': { const h = Battle.hit(B, u, t, Battle.pow(u) * 0.07 * rnd(0.85, 1.15), 1); Object.assign(r, h); r.txt = `${nm}隊の攻撃！ ${t.g.name}隊 -${h.lost}` + (h.castleDmg ? ` 城 -${h.castleDmg}` : '') + (h.cl ? `（反撃 -${h.cl}）` : ''); break; }
+      case 'chg': {
+        const m = (u.g.trait === '騎' ? 2.0 : 1.55) * (0.8 + u.g.war / 250);
+        const h = Battle.hit(B, u, t, Battle.pow(u) * 0.07 * m * rnd(0.85, 1.15), 2.0); Object.assign(r, h);
+        if (!t.dead) t.morale -= 5; u.morale = Math.min(100, u.morale + 3);
+        r.txt = `${nm}隊が突撃！ ${t.g.name}隊 -${h.lost}` + (h.castleDmg ? ` 城 -${h.castleDmg}` : '') + (h.cl ? `（反撃 -${h.cl}）` : ''); break;
+      }
+      case 'sht': {
+        const g = Math.min(u.guns, u.troops);
+        const h = Battle.hit(B, u, t, g * 0.5 * (0.8 + u.g.war / 300) * (u.g.trait === '鉄' ? 1.4 : 1) * rnd(0.85, 1.15) + Battle.pow(u) * 0.015, 0); Object.assign(r, h);
+        if (!t.dead) t.morale -= 4;
+        r.txt = `${nm}隊の鉄砲斉射！ ${t.g.name}隊 -${h.lost}` + (h.castleDmg ? ` 城 -${h.castleDmg}` : ''); break;
+      }
+      case 'sch': {
+        const p = clamp(0.35 + (u.g.int - t.g.int) / 90 + (u.g.trait === '謀' ? 0.2 : 0), 0.05, 0.9);
+        if (R() < p) { t.conf = 2; t.morale -= 12; if (t.morale <= 0) { t.dead = true; t.morale = 0; } r.ok = true; r.txt = `${nm}の計略成功！ ${t.g.name}隊は混乱した`; }
+        else { u.morale -= 3; r.txt = `${nm}の計略は見破られた`; }
+        break;
+      }
+      case 'rly': { const d = Math.round(12 + u.g.lead / 8); u.morale = Math.min(100, u.morale + d); r.t = null; r.txt = `${nm}隊が士気を高めた（+${d}）`; break; }
+    }
+    return r;
+  },
+  aiCmd(B, u) {
+    const foes = Battle.alive(Battle.foes(B, u)); if (!foes.length) return;
+    const boss = Battle.foes(B, u)[0];
+    const tgt = (!boss.dead && R() < 0.4) ? boss : foes.slice().sort((a, b) => a.troops - b.troops)[0];
+    u.tgt = tgt;
+    if (u.morale < 35 && R() < 0.6) u.cmd = 'rly';
+    else if (u.guns > u.troops * 0.08 && u.guns >= 30 && R() < 0.75) u.cmd = 'sht';
+    else if ((u.g.int >= 78 || u.g.trait === '謀') && R() < 0.35) { u.cmd = 'sch'; u.tgt = foes.slice().sort((a, b) => a.g.int - b.g.int)[0]; }
+    else if ((u.g.war >= 78 || u.g.trait === '騎') && u.morale >= 50 && R() < 0.45) u.cmd = 'chg';
+    else u.cmd = 'atk';
+  },
+  check(B) {
+    if (B.retreat) return 'def';
+    if (B.siege && B.castle <= 0) return 'atk';
+    const aL = B.A[0].dead || !Battle.alive(B.A).length, dL = B.D[0].dead || !Battle.alive(B.D).length;
+    if (aL) return 'def'; if (dL) return 'atk';
+    if (B.round >= B.maxRound) return 'def';
+    return null;
+  },
+  decideSiegeAI(B) {
+    const a = B.A.reduce((s, u) => s + Battle.pow(u), 0), d = B.D.reduce((s, u) => s + Battle.pow(u), 0);
+    return a > d * 1.25 || (B.castleDef >= 70 && a > d * 0.9);
+  },
+  startMode(B, siege) { B.siege = siege; B.maxRound = siege ? 12 : 8; },
+  async run(B) {
+    // プレイヤーが防衛側なら指揮か委任か
+    let inter = !!B.ps;
+    if (B.ps === 'D') {
+      const a = B.A[0];
+      inter = await UI.confirm('敵襲！', `<b style="color:${clanColor(B.atk)}">${clanName(B.atk)}軍</b>が<b>${NAMES[B.dst]}</b>に攻め寄せてきた！<br>総大将 ${a.g.name}／兵 ${fmt(B.A.reduce((s, u) => s + u.troops, 0))}<br>守備兵 ${fmt(B.D.reduce((s, u) => s + u.troops, 0))}／城防御 ${B.castleDef}`, '自ら指揮する', '委任する');
+    }
+    if (!inter) {
+      if (B.ps === 'D') Battle.startMode(B, Battle.decideSiegeAI(B));
+      else Battle.startMode(B, B.ps === 'A' ? Battle.decideSiegeAI(B) : Battle.decideSiegeAI(B));
+      while (!Battle.check(B)) Battle.round(B);
+      const res = Battle.result(B);
+      if (B.ps) await BUI.summary(B, res);
+      return res;
+    }
+    return await BUI.run(B);
+  },
+  round(B) {
+    const all = [...B.A, ...B.D].filter(u => !u.dead);
+    all.forEach(u => { if (u.side !== B.ps || B.auto || !B.ps) Battle.aiCmd(B, u); });
+    const order = all.sort((a, b) => (b.g.war + R() * 30) - (a.g.war + R() * 30));
+    const acts = [];
+    for (const u of order) {
+      if (Battle.check(B) && B.round < B.maxRound) break;
+      const r = Battle.act(B, u); if (r) { acts.push(r); B.log.push(r.txt); }
+      if (B.siege && B.castle <= 0 || B.A[0].dead || B.D[0].dead) break;
+    }
+    [...B.A, ...B.D].forEach(u => { if (u.conf) u.conf--; });
+    B.round++;
+    return acts;
+  },
+  result(B) {
+    const win = Battle.check(B) || 'def';
+    const surv = (L, winner) => L.reduce((s, u) => s + (u.dead ? u.troops * 0.5 : u.troops * (winner ? 1 : 0.8)), 0);
+    const sumG = (L, winner) => L.reduce((s, u) => s + (u.dead ? u.guns * 0.5 : u.guns * (winner ? 1 : 0.8)), 0);
+    const atkStart = B.A.reduce((s, u) => s + u.max, 0), defStart = B.D.reduce((s, u) => s + u.max, 0);
+    const res = {
+      win,
+      atkSurv: Math.round(surv(B.A, win === 'atk')), defSurv: Math.round(surv(B.D, win === 'def')),
+      atkGuns: Math.round(sumG(B.A, win === 'atk')), defGuns: Math.round(sumG(B.D, win === 'def')),
+      atkTrain: B.A[0].train, atkStart, defStart, rounds: B.round,
+    };
+    if (B.retreat) { res.atkSurv = Math.round(B.A.reduce((s, u) => s + u.troops * 0.9, 0)); res.atkGuns = Math.round(B.A.reduce((s, u) => s + u.guns, 0)); }
+    return res;
+  }
+};
+
+// ================= 合戦画面 =================
+const BUI = {
+  B: null, sel: null, resolve: null, phase: 'choose', running: false,
+  run(B) {
+    return new Promise(res => {
+      BUI.B = B; BUI.resolve = res; BUI.sel = null;
+      UI.show('battle'); Snd.bgm('battle');
+      const me = B.ps === 'A' ? B.A : B.D, en = B.ps === 'A' ? B.D : B.A;
+      me.forEach(u => { u.cmd = 'atk'; u.tgt = en[0]; });
+      BUI.phase = 'mode';
+      B.log.push(`${clanName(B.atk)}軍 ${fmt(B.A.reduce((s, u) => s + u.troops, 0))} vs ${clanName(B.def)}軍 ${fmt(B.D.reduce((s, u) => s + u.troops, 0))}`);
+      if (B.ps === 'A') {
+        const sg = Battle.decideSiegeAI(B);
+        Battle.startMode(B, sg);
+        B.log.push(sg ? `敵は${NAMES[B.dst]}城に籠城した！ 城を落とせ（${B.maxRound}合以内）` : `敵は城を出て野戦を挑んできた！（${B.maxRound}合）`);
+        BUI.phase = 'choose';
+      }
+      BUI.render();
+    });
+  },
+  myList() { const B = BUI.B; return B.ps === 'A' ? B.A : B.D; },
+  enList() { const B = BUI.B; return B.ps === 'A' ? B.D : B.A; },
+  render() {
+    const B = BUI.B;
+    const tgtOf = new Set(); if (BUI.sel && BUI.sel.tgt) tgtOf.add(BUI.sel.tgt);
+    $('#bHead').innerHTML = `<span class="mon" style="background:${clanColor(B.atk)};width:26px;height:26px;font-size:13px">${B.atk ? C(B.atk).mon : '国'}</span>
+      <span>${clanName(B.atk)}軍 → ${NAMES[B.dst]}（${clanName(B.def)}）${B.siege ? '・籠城戦' : B.maxRound ? '・野戦' : ''}</span>
+      <span class="rd">${B.maxRound ? `第${Math.min(B.round + 1, B.maxRound)}合／${B.maxRound}` : ''}</span>`;
+    const uh = (u, i, mine) => {
+      const cmd = mine && !u.dead ? (u.conf ? '混乱中' : CMD[u.cmd].n + (CMD[u.cmd].tg && u.tgt ? '→' + u.tgt.g.name.slice(0, 4) : '')) : (u.conf ? '混乱中' : '');
+      return `<div class="unit ${mine ? 'me' : 'en'} ${i === 0 ? 'gen0' : ''} ${u.dead ? 'dead' : ''} ${BUI.sel === u ? 'tsel' : ''} ${tgtOf.has(u) ? 'tsel' : ''}" data-s="${mine ? 'm' : 'e'}" data-i="${i}">
+        <div class="un"><span>${u.g.name}</span>${u.g.trait ? `<span class="trait">${u.g.trait}</span>` : ''}</div>
+        <div class="st">兵 ${fmt(u.troops)}${u.guns >= 10 ? ` 鉄${fmt(u.guns)}` : ''}</div>
+        <div class="tb"><i style="width:${u.troops / u.max * 100}%"></i></div>
+        <div class="mb"><i style="width:${clamp(u.morale, 0, 100)}%"></i></div>
+        <div class="st">統${u.g.lead} 武${u.g.war} 知${u.g.int} 士気${Math.round(u.morale)}</div>
+        <div class="cmd">${u.dead ? '敗走' : cmd}</div></div>`;
+    };
+    $('#bEn').innerHTML = `<div class="lbl">${clanName(B.ps === 'A' ? B.def : B.atk)}軍</div>` + BUI.enList().map((u, i) => uh(u, i, false)).join('');
+    $('#bMe').innerHTML = BUI.myList().map((u, i) => uh(u, i, true)).join('') + `<div class="lbl">自軍（${clanName(S.player)}）</div>`;
+    const cb = $('#castleBar');
+    if (B.siege) { cb.style.display = 'block'; $('#castleTxt').textContent = `${NAMES[B.dst]}城 耐久 ${fmt(B.castle)} / ${fmt(B.castleMax)}`; cb.querySelector('i').style.width = (B.castle / B.castleMax * 100) + '%'; }
+    else cb.style.display = 'none';
+    $('#bLog').innerHTML = B.log.slice(-30).map(l => `<div>${l}</div>`).join('');
+    $('#bLog').scrollTop = 1e6;
+    document.querySelectorAll('#bField .unit').forEach(el => el.onclick = () => BUI.tapUnit(el.dataset.s, +el.dataset.i));
+    BUI.ctrl();
+  },
+  ctrl() {
+    const B = BUI.B, el = $('#bCtrl');
+    if (BUI.phase === 'mode') {
+      el.innerHTML = `<div class="hint">${clanName(B.atk)}軍が迫る。どう迎え撃つ？</div>
+        <div class="cmdrow"><button class="pri" onclick="BUI.mode(false)">野戦で迎え撃つ（8合）</button><button class="gold" onclick="BUI.mode(true)">籠城する（12合 守り抜けば勝ち）</button></div>`;
+      return;
+    }
+    if (BUI.phase === 'busy') { el.innerHTML = `<div class="hint">合戦中…</div><div class="cmdrow"><button onclick="BUI.B.fast=true">早送り</button></div>`; return; }
+    const s = BUI.sel;
+    const cmds = Object.entries(CMD).map(([k, v]) => {
+      const dis = !s || s.dead || s.conf || (k === 'sht' && s.guns < 10) || (k === 'chg' && s.morale < 30);
+      return `<button class="${s && s.cmd === k ? 'on' : ''}" ${dis ? 'disabled' : ''} onclick="BUI.setCmd('${k}')">${v.n}</button>`;
+    }).join('');
+    el.innerHTML = `<div class="hint">${s ? `【${s.g.name}】${CMD[s.cmd].d}${CMD[s.cmd].tg ? '　敵部隊をタップで目標変更' : ''}` : '自軍の部隊をタップして命令を選ぶ（未指定は攻撃）'}</div>
+      <div class="cmdrow">${cmds}</div>
+      <div class="cmdrow">${B.ps === 'A' ? '<button onclick="BUI.retreat()">退却</button>' : ''}<button onclick="BUI.allCmd(\'chg\')">全軍突撃</button><button onclick="BUI.autoAll()">自動で決着</button><button class="pri" style="flex:1.5" onclick="BUI.go()">開始 ▶</button></div>`;
+  },
+  mode(siege) { Battle.startMode(BUI.B, siege); BUI.B.log.push(siege ? `${NAMES[BUI.B.dst]}城に籠城！ ${BUI.B.maxRound}合守り抜け` : '城を出て野戦を挑む！'); BUI.phase = 'choose'; BUI.render(); },
+  tapUnit(side, i) {
+    if (BUI.phase !== 'choose') return;
+    if (side === 'm') { const u = BUI.myList()[i]; if (u.dead) return; BUI.sel = BUI.sel === u ? null : u; Snd.se('tap'); }
+    else { const t = BUI.enList()[i]; if (t.dead) return; if (BUI.sel) { BUI.sel.tgt = t; if (!CMD[BUI.sel.cmd].tg) BUI.sel.cmd = 'atk'; } else { BUI.myList().forEach(u => u.tgt = t); UI.toast(`全部隊の目標を${t.g.name}隊に`); } Snd.se('tap'); }
+    BUI.render();
+  },
+  setCmd(k) { if (!BUI.sel) return; BUI.sel.cmd = k; if (CMD[k].tg && (!BUI.sel.tgt || BUI.sel.tgt.dead)) BUI.sel.tgt = Battle.alive(BUI.enList())[0]; BUI.render(); },
+  allCmd(k) { BUI.myList().forEach(u => { if (!u.dead) { u.cmd = (k === 'chg' && u.morale < 30) ? 'rly' : k; if (!u.tgt || u.tgt.dead) u.tgt = Battle.alive(BUI.enList())[0]; } }); BUI.render(); },
+  retreat() { UI.confirm('退却', '兵をまとめて退却しますか？', '退却する', 'やめる').then(ok => { if (ok) { BUI.B.retreat = true; BUI.finish(); } }); },
+  autoAll() { BUI.B.auto = true; BUI.B.fast = true; BUI.go(); },
+  async go() {
+    const B = BUI.B; if (BUI.running) return; BUI.running = true;
+    BUI.phase = 'busy'; BUI.sel = null; BUI.render();
+    do {
+      const acts = Battle.round(B);
+      for (const a of acts) {
+        if (!B.fast) { BUI.render(); BUI.flash(a); Snd.se(a.cmd === 'sht' ? 'gun' : a.cmd === 'rly' ? 'rally' : a.cmd === 'sch' ? 'magic' : 'hit'); await sleep(420); }
+      }
+      if (B.auto && !Battle.check(B)) { BUI.render(); await sleep(B.fast ? 30 : 200); }
+    } while (B.auto && !Battle.check(B));
+    BUI.running = false;
+    if (Battle.check(B)) { BUI.render(); await sleep(300); BUI.finish(); return; }
+    // 次の合へ：死んだ目標の付け替え
+    BUI.myList().forEach(u => { if (u.tgt && u.tgt.dead) u.tgt = Battle.alive(BUI.enList())[0]; if (u.cmd === 'sht' && u.guns < 10) u.cmd = 'atk'; });
+    B.fast = false; BUI.phase = 'choose'; BUI.render();
+  },
+  flash(a) {
+    const find = u => { const mine = BUI.myList().includes(u); const i = (mine ? BUI.myList() : BUI.enList()).indexOf(u); return document.querySelector(`#bField .unit[data-s="${mine ? 'm' : 'e'}"][data-i="${i}"]`); };
+    const ue = find(a.u); if (ue) ue.classList.add('act');
+    if (a.t) { const te = find(a.t); if (te) { te.classList.add('hit'); if (a.lost) BUI.float(te, `-${a.lost}`); else if (a.ok) BUI.float(te, '混乱', '#c79cff'); } }
+    if (a.cl && ue) BUI.float(ue, `-${a.cl}`);
+  },
+  float(el, txt, color) {
+    const f = document.createElement('div'); f.className = 'dmg'; f.textContent = txt; if (color) f.style.color = color;
+    const r = el.getBoundingClientRect(), pr = $('#bField').getBoundingClientRect();
+    f.style.left = (r.left - pr.left + r.width / 2 - 15) + 'px'; f.style.top = (r.top - pr.top + 10 + $('#bField').scrollTop) + 'px';
+    $('#bField').appendChild(f); setTimeout(() => f.remove(), 1000);
+  },
+  async finish() {
+    const B = BUI.B; const res = Battle.result(B);
+    await BUI.summary(B, res);
+    UI.show('main'); Snd.bgm('map');
+    BUI.resolve(res);
+  },
+  summary(B, res) {
+    const myWin = (res.win === 'atk') === (B.ps === 'A');
+    Snd.se(myWin ? 'win' : 'lose');
+    const html = `<div style="text-align:center;font-size:26px;color:${myWin ? 'var(--gold)' : '#e06a5a'};letter-spacing:6px;margin:6px 0">${myWin ? '勝利' : '敗北'}</div>
+      <div style="text-align:center">${B.retreat ? '軍勢は退却した。' : res.win === 'atk' ? `${NAMES[B.dst]}は${clanName(B.atk)}軍の手に落ちた。` : `${NAMES[B.dst]}は${clanName(B.def)}軍が守り抜いた。`}</div>
+      <table class="t" style="margin-top:8px"><tr><th></th><th>出陣</th><th>残存</th></tr>
+      <tr><td>${clanName(B.atk)}（攻）</td><td>${fmt(res.atkStart)}</td><td>${fmt(res.atkSurv)}</td></tr>
+      <tr><td>${clanName(B.def)}（守）</td><td>${fmt(res.defStart)}</td><td>${fmt(res.win === 'atk' ? 0 : res.defSurv)}</td></tr></table>`;
+    return UI.alert('合戦の結果', html);
+  }
+};
+// ================= 音（WebAudio 合成） =================
+const Snd = {
+  ctx: null, on: true, kind: null, timer: null, step: 0, master: null,
+  init() {
+    if (this.ctx) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain(); this.master.gain.value = 0.32; this.master.connect(this.ctx.destination);
+      try { this.on = localStorage.getItem('sengoku_snd') !== '0'; } catch (e) { }
+    } catch (e) { this.ctx = null; }
+  },
+  toggle() { this.on = !this.on; try { localStorage.setItem('sengoku_snd', this.on ? '1' : '0'); } catch (e) { } if (!this.on) this.stop(); else if (this.kind) { const k = this.kind; this.kind = null; this.bgm(k); } UI.refreshTop(); },
+  // 箏のような撥弦音
+  koto(f, t, dur = 1.2, vol = 0.22) {
+    const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+    o.type = 'triangle'; o2.type = 'sawtooth'; o.frequency.value = f; o2.frequency.value = f * 1.002;
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(f * 6, t); fl.frequency.exponentialRampToValueAtTime(f * 1.5, t + dur);
+    const g2 = c.createGain(); g2.gain.value = 0.12;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(fl); o2.connect(g2); g2.connect(fl); fl.connect(g); g.connect(this.master);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  },
+  flute(f, t, dur, vol = 0.07) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5; lg.gain.value = f * 0.012;
+    lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.15); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  },
+  taiko(t, vol = 0.6, f = 90) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(f * 1.6, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.25);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.45);
+    this.noise(t, 0.05, vol * 0.25, 1200);
+  },
+  noise(t, dur, vol, freq = 3000, type = 'bandpass') {
+    const c = this.ctx, len = Math.max(1, Math.floor(c.sampleRate * dur)), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = buf; f.type = type; f.frequency.value = freq; g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(this.master); s.start(t);
+  },
+  // 都節音階
+  SC: [0, 1, 5, 7, 8],
+  note(deg, base = 293.66) { const o = Math.floor(deg / 5), i = ((deg % 5) + 5) % 5; return base * Math.pow(2, o + this.SC[i] / 12); },
+  bgm(kind) {
+    this.init(); if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.kind === kind && this.timer) return;
+    this.stop(); this.kind = kind; if (!this.on) return;
+    const spb = kind === 'battle' ? 0.2 : kind === 'title' ? 0.42 : 0.36;
+    let next = this.ctx.currentTime + 0.1, deg = 5, phrase = [];
+    const mkPhrase = () => { const p = []; let d = deg; for (let i = 0; i < 8; i++) { d += [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]; d = clamp(d, 0, 11); p.push(Math.random() < 0.22 ? null : d); } deg = d; return p; };
+    let A = mkPhrase(), Bp = mkPhrase();
+    this.step = 0;
+    this.timer = setInterval(() => {
+      const c = this.ctx; if (!c) return;
+      while (next < c.currentTime + 0.4) {
+        const s = this.step, bar = Math.floor(s / 8) % 8, pos = s % 8;
+        const ph = (bar % 4 < 2 ? A : Bp);
+        if (kind === 'battle') {
+          if (pos % 2 === 0) this.taiko(next, pos === 0 ? 0.7 : 0.4, pos === 0 ? 70 : 95);
+          if (pos === 3 || pos === 7) this.noise(next, 0.06, 0.15, 5000, 'highpass');
+          const d = ph[pos]; if (d !== null && pos % 1 === 0) this.koto(this.note(d, 293.66), next, 0.5, 0.14);
+          if (pos === 0) this.flute(this.note(ph[0] ?? 5, 293.66) * 2, next, spb * 7, 0.035);
+        } else {
+          if (pos === 0) this.koto(this.note(0, 146.83), next, 2.5, 0.12);
+          if (pos === 4 && bar % 2) this.koto(this.note(3, 146.83), next, 2, 0.08);
+          const d = ph[pos]; if (d !== null && (pos % 2 === 0 || Math.random() < 0.5)) this.koto(this.note(d), next, 1.4, 0.13);
+          if (kind === 'title' && pos === 0 && bar % 2 === 0) this.flute(this.note(ph[2] ?? 7) * 2, next, spb * 8, 0.04);
+        }
+        next += spb; this.step++;
+        if (this.step % 64 === 0) { A = mkPhrase(); Bp = mkPhrase(); }
+      }
+    }, 100);
+  },
+  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; },
+  se(k) {
+    if (!this.on) return; this.init(); if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    switch (k) {
+      case 'tap': this.koto(this.note(7), t, 0.25, 0.08); break;
+      case 'ok': this.koto(this.note(5), t, 0.5, 0.12); this.koto(this.note(7), t + 0.08, 0.6, 0.12); break;
+      case 'ng': this.koto(this.note(1), t, 0.5, 0.12); break;
+      case 'hit': this.noise(t, 0.12, 0.35, 800); this.taiko(t, 0.25, 120); break;
+      case 'gun': this.noise(t, 0.18, 0.5, 2500, 'highpass'); this.noise(t + 0.03, 0.2, 0.3, 600); break;
+      case 'rally': [0, 2, 4].forEach((d, i) => this.koto(this.note(5 + d), t + i * 0.08, 0.5, 0.1)); break;
+      case 'magic': [9, 7, 5, 3].forEach((d, i) => this.koto(this.note(d), t + i * 0.06, 0.4, 0.08)); break;
+      case 'win': [5, 7, 8, 10, 12].forEach((d, i) => this.koto(this.note(d), t + i * 0.12, 1.2, 0.15)); this.taiko(t, 0.6); break;
+      case 'lose': [7, 5, 3, 1, 0].forEach((d, i) => this.koto(this.note(d), t + i * 0.18, 1.2, 0.12)); break;
+    }
+  }
+};
+// ================= 画面 =================
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const monHTML = (c, sz = 30) => `<span class="mon" style="background:${clanColor(c)};width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.48)}px">${c ? C(c).mon : '国'}</span>`;
+const statsHTML = g => `<span>統<b>${g.lead}</b></span><span>武<b>${g.war}</b></span><span>知<b>${g.int}</b></span><span>政<b>${g.pol}</b></span>`;
+
+// ---------- 地図 ----------
+const MapV = {
+  vb: { x: 0, y: 0, w: 1030, h: 1040 }, ptrs: new Map(), moved: 0, start: null,
+  init() {
+    const svg = $('#map');
+    let h = `<defs><filter id="sh"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".5"/></filter></defs><g id="vp">`;
+    h += GEO.land.map(d => `<path class="land" d="${d}" filter="url(#sh)"/>`).join('');
+    h += GEO.paths.map((d, i) => `<path class="prov" id="pv${i}" data-i="${i}" d="${d}"/>`).join('');
+    h += `<g id="labels"></g></g>`;
+    svg.innerHTML = h;
+    const wrap = $('#mapwrap');
+    svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); MapV.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); MapV.moved = 0; MapV.start = { x: e.clientX, y: e.clientY, t: e.target }; });
+    svg.addEventListener('pointermove', e => {
+      if (!MapV.ptrs.has(e.pointerId)) return;
+      const prev = MapV.ptrs.get(e.pointerId);
+      if (MapV.ptrs.size === 1) {
+        const dx = e.clientX - prev.x, dy = e.clientY - prev.y; MapV.moved += Math.abs(dx) + Math.abs(dy);
+        const s = MapV.scale(); MapV.vb.x -= dx / s; MapV.vb.y -= dy / s; MapV.apply();
+      } else if (MapV.ptrs.size === 2) {
+        const [a, b] = [...MapV.ptrs.values()];
+        const other = a === prev ? b : a;
+        const d0 = Math.hypot(prev.x - other.x, prev.y - other.y), d1 = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+        if (d0 > 0) MapV.zoom(d1 / d0, (e.clientX + other.x) / 2, (e.clientY + other.y) / 2);
+        MapV.moved += 20;
+      }
+      MapV.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
+    const up = e => {
+      if (!MapV.ptrs.has(e.pointerId)) return;
+      MapV.ptrs.delete(e.pointerId);
+      if (MapV.ptrs.size === 0 && MapV.moved < 10 && MapV.start) {
+        const t = MapV.start.t; if (t && t.dataset && t.dataset.i !== undefined) UI.tapProv(+t.dataset.i); else UI.closeSheet();
+      }
+    };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', e => MapV.ptrs.delete(e.pointerId));
+    svg.addEventListener('wheel', e => { e.preventDefault(); MapV.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
+    window.addEventListener('resize', () => MapV.apply());
+  },
+  scale() { const r = $('#map').getBoundingClientRect(); return Math.min(r.width / MapV.vb.w, r.height / MapV.vb.h) || 1; },
+  apply() {
+    const r = $('#map').getBoundingClientRect(); if (!r.width) return;
+    // 表示領域のアスペクトに合わせる
+    const asp = r.width / r.height; const cx = MapV.vb.x + MapV.vb.w / 2, cy = MapV.vb.y + MapV.vb.h / 2;
+    let w = MapV.vb.w, h = MapV.vb.h; if (w / h > asp) h = w / asp; else w = h * asp;
+    w = clamp(w, 160, 1400); h = w / asp;
+    MapV.vb = { x: clamp(cx - w / 2, -300, 1030 - w + 300), y: clamp(cy - h / 2, -300, 1040 - h + 300), w, h };
+    $('#map').setAttribute('viewBox', `${MapV.vb.x} ${MapV.vb.y} ${MapV.vb.w} ${MapV.vb.h}`);
+    const z = 1030 / MapV.vb.w; $('#labels').style.display = ''; document.querySelectorAll('#labels .ptro').forEach(e => e.style.display = z > 1.6 ? '' : 'none');
+  },
+  zoom(f, sx, sy) {
+    const r = $('#map').getBoundingClientRect();
+    if (sx === undefined) { sx = r.left + r.width / 2; sy = r.top + r.height / 2; }
+    const px = MapV.vb.x + (sx - r.left) / r.width * MapV.vb.w, py = MapV.vb.y + (sy - r.top) / r.height * MapV.vb.h;
+    const nw = clamp(MapV.vb.w / f, 160, 1400), k = nw / MapV.vb.w;
+    MapV.vb = { x: px - (px - MapV.vb.x) * k, y: py - (py - MapV.vb.y) * k, w: nw, h: MapV.vb.h * k };
+    MapV.apply();
+  },
+  focus(pid, w = 380) { const [x, y] = GEO.lab[pid]; MapV.vb = { x: x - w / 2, y: y - w / 2, w, h: w }; MapV.apply(); },
+  home() { const c = C(S.player); const p = P(c.cap).owner === S.player ? c.cap : (clanProvs(S.player)[0] || { id: c.cap }).id; MapV.focus(p); },
+  render() {
+    const md = UI.mode;
+    S.provs.forEach(p => {
+      const el = $('#pv' + p.id);
+      el.style.fill = clanColor(p.owner);
+      el.classList.toggle('sel', UI.selP === p.id);
+      el.classList.toggle('tgt', !!(md && md.type === 'attack' && md.targets.includes(p.id)));
+      el.classList.toggle('mv', !!(md && md.type === 'move' && md.targets.includes(p.id)));
+      el.style.opacity = md && !md.targets.includes(p.id) && md.src !== p.id ? 0.55 : 1;
+    });
+    let h = '';
+    S.provs.forEach(p => {
+      const [x, y] = GEO.lab[p.id];
+      const isCap = p.owner && C(p.owner).cap === p.id;
+      const mine = p.owner === S.player;
+      const idle = mine && provGens(p.id).some(g => !g.acted);
+      h += `<text class="pname" x="${x}" y="${y}">${isCap && mine ? '◆' : ''}${NAMES[p.id]}${idle ? '<tspan fill="#ffd75a">●</tspan>' : ''}</text>`;
+      h += `<text class="ptro" x="${x}" y="${y + 10}">${fmt(p.troops)}</text>`;
+    });
+    $('#labels').innerHTML = h;
+    MapV.apply();
+  }
+};
+
+// ---------- UI ----------
+const UI = {
+  selP: null, mode: null,
+  show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'main') setTimeout(() => MapV.apply(), 0); },
+  toast(m) { const d = document.createElement('div'); d.innerHTML = m; $('#toast').appendChild(d); setTimeout(() => d.remove(), 2200); while ($('#toast').children.length > 3) $('#toast').firstChild.remove(); },
+  // モーダル（積み重ね可）
+  modal({ title, html, buttons = [{ t: '閉じる', v: null }], onRender, wide }) {
+    return new Promise(res => {
+      const w = document.createElement('div'); w.className = 'mwrap';
+      w.innerHTML = `<div class="mbox" ${wide ? 'style="max-width:720px"' : ''}>${title ? `<h3>${title}</h3>` : ''}<div class="mbody">${html}</div><div class="mbtns"></div></div>`;
+      const close = v => { w.remove(); res(v); };
+      w._close = close;
+      const bb = w.querySelector('.mbtns');
+      buttons.forEach(b => { const e = document.createElement('button'); e.textContent = b.t; if (b.cls) e.className = b.cls; e.onclick = () => { Snd.se('tap'); close(typeof b.v === 'function' ? b.v() : b.v); }; bb.appendChild(e); });
+      if (!buttons.length) bb.remove();
+      $('#modal').appendChild(w);
+      if (onRender) onRender(w.querySelector('.mbody'), close);
+    });
+  },
+  alert(title, html) { return UI.modal({ title, html, buttons: [{ t: 'OK', v: true, cls: 'pri' }] }); },
+  confirm(title, html, yes = 'はい', no = 'いいえ') { return UI.modal({ title, html, buttons: [{ t: no, v: false }, { t: yes, v: true, cls: 'pri' }] }); },
+  busyMsg(m) {
+    let el = $('#busy');
+    if (!m) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'busy'; el.style.cssText = 'position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:#000c;padding:12px 20px;border-radius:10px;border:1px solid var(--line);z-index:40;font-size:14px'; document.body.appendChild(el); }
+    el.textContent = m;
+  },
+
+  // ----- タイトル・選択 -----
+  initTitle() {
+    const has = Store.meta('auto');
+    $('#btnContinue').style.display = has ? '' : 'none';
+    if (has) $('#btnContinue').textContent = `続きから（${has.c}家 ${has.d}）`;
+    document.addEventListener('pointerdown', () => { Snd.init(); if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume(); if (!Snd.kind) Snd.bgm('title'); }, { once: true });
+  },
+  toSelect() {
+    UI.show('select');
+    const tmp = newGame('oda', 1, 1); // 一時的に生成して規模を計算
+    const list = Object.keys(CLAN_DATA).map(id => ({ id, n: clanProvs(id).length, k: clanKoku(id), t: clanTroops(id), l: leaderOf(id) }));
+    list.sort((a, b) => b.k - a.k);
+    $('#clanList').innerHTML = list.map(c => {
+      const star = c.k >= 120 ? 1 : c.k >= 60 ? 2 : c.k >= 35 ? 3 : c.k >= 20 ? 4 : 5;
+      return `<div class="clanCard" onclick="UI.pickClan('${c.id}')">${monHTML(c.id, 40)}<div><div class="nm">${CLAN_DATA[c.id][0]}家 <span class="stars">${'★'.repeat(star)}${'☆'.repeat(5 - star)}</span></div>
+        <div class="dt">${c.l.name}／${c.n}国 ${c.k}万石／兵${fmt(c.t)}</div></div></div>`;
+    }).join('');
+    S = null;
+  },
+  async pickClan(id) {
+    newGame(id, +$('#optDiff').value, +$('#optLife').value);
+    const gs = clanGens(id).sort((a, b) => genPower(b) - genPower(a)).slice(0, 6);
+    const nb = [...new Set(clanProvs(id).flatMap(p => ADJ[p.id].map(q => P(q).owner)).filter(o => o && o !== id))].map(o => C(o).name + '家').join('、');
+    const ok = await UI.confirm(`${C(id).name}家で始める`, `<div class="row">${monHTML(id, 44)}<div>当主 <b>${leaderOf(id).name}</b><br>領国：${clanProvs(id).map(p => NAMES[p.id]).join('・')}</div></div>
+      <div style="font-size:13px;color:var(--sub)">隣国：${nb || 'なし'}</div>
+      <div class="glist" style="margin-top:6px">${gs.map(g => `<div class="gen"><span class="gn">${g.name}</span><span class="gs">${statsHTML(g)}</span>${g.trait ? `<span class="trait">${g.trait}</span>` : ''}</div>`).join('')}</div>`, '出陣！', 'やめる');
+    if (!ok) { S = null; return; }
+    UI.startMain();
+    await UI.alert('天下への第一歩', `${dateStr()}。${C(id).name}家当主 ${leaderOf(id).name}は天下統一の野望を胸に立ち上がった。<br><br>
+      <b>目標：</b>日本全土${NP}か国の平定<br><span style="font-size:13px;color:var(--sub)">国をタップして内政・徴兵・出陣を命じよう。黄色い●は命令できる武将がいる国。命令を終えたら「季節を終える」。</span>`);
+  },
+  startMain() { UI.show('main'); if (!MapV.inited) { MapV.init(); MapV.inited = true; } UI.selP = null; UI.mode = null; UI.refresh(); MapV.home(); Snd.bgm('map'); },
+  continueGame() { if (Store.load('auto')) UI.startMain(); },
+  async loadMenu() {
+    const rows = ['auto', 1, 2, 3].map(s => { const m = Store.meta(s); return `<button style="width:100%;margin:3px 0;text-align:left" ${m ? '' : 'disabled'} data-s="${s}">${s === 'auto' ? '自動' : '記録' + s}：${m ? `${m.c}家 ${m.d}（${m.n}国）` : '―'}</button>`; }).join('');
+    await UI.modal({ title: '記録を読み込む', html: rows, onRender: (b, close) => b.querySelectorAll('button').forEach(e => e.onclick = () => { if (Store.load(e.dataset.s === 'auto' ? 'auto' : +e.dataset.s)) { close(); document.querySelectorAll('.mwrap').forEach(w => w.remove()); UI.startMain(); } }) });
+  },
+  howto() {
+    UI.alert('遊び方', `<div style="font-size:13.5px">
+    <b>■ 目的</b>　全${NP}か国を平定して天下を統一する。<br>
+    <b>■ 季節</b>　1年は春夏秋冬の4ターン。各武将は1季節に1回命令できる（同じ国で同じ内政は1季節に1回）。秋に兵糧を収穫、毎季節に金が入る。兵は毎季節兵糧を食べる。<br>
+    <b>■ 内政</b>　開墾（石高→兵糧）・商業（金）・築城（城防御）・徴兵・訓練・施し（民忠）・鉄砲購入（堺・国友など商業の盛んな国）。面倒なら「委任」で自動化。<br>
+    <b>■ 出陣</b>　隣国を選んで最大5人の武将と兵を送る。守り手は野戦か籠城を選ぶ。籠城戦は城の耐久を0にすれば落城。<br>
+    <b>■ 合戦</b>　各部隊に 攻撃／突撃／射撃／計略／鼓舞 を命じて「開始」。総大将の部隊が敗走すると負け。<br>
+    <b>■ 武将</b>　浪人や捕虜を登用し、敵将を引き抜こう。特性：騎=突撃、鉄=射撃、謀=計略、守=籠城、政=内政。<br>
+    <b>■ 外交</b>　贈答で友好度を上げ、同盟・停戦・臣従勧告。大勢力になれば小大名を臣従させられる。<br>
+    <b>■ 商人</b>　画面上部の金・兵糧をタップすると兵糧を売買できる。<br>
+    <b>■ 地図</b>　ドラッグで移動、ピンチ／ホイールで拡大縮小。</div>`);
+  },
+
+  // ----- メイン表示 -----
+  refresh() { if (!S) return; UI.refreshTop(); MapV.render(); if (UI.selP !== null && $('#sheet').classList.contains('on')) UI.provSheet(UI.selP); UI.legend(); },
+  refreshTop() {
+    if (!S) return; const c = C(S.player);
+    $('#top').innerHTML = `${monHTML(S.player, 24)}<span class="cn">${c.name}家</span><span class="date">${dateStr()}</span>
+      <span class="res" onclick="UI.market()" style="cursor:pointer"><span>金<b>${fmt(c.gold)}</b></span><span>兵糧<b>${fmt(c.rice)}</b></span><span>兵<b>${fmt(clanTroops(S.player))}</b></span><span>国<b>${clanProvs(S.player).length}</b>/${NP}</span></span>
+      <button class="small" style="margin-left:auto" onclick="Snd.toggle()">${Snd.on ? '♪' : '×'}</button>`;
+  },
+  legend() {
+    const idle = clanGens(S.player).filter(g => !g.acted).length;
+    $('#legend').innerHTML = `未行動の武将 ${idle}人`;
+  },
+  tapProv(i) {
+    Snd.se('tap');
+    if (UI.mode) {
+      const md = UI.mode;
+      if (md.targets.includes(i)) { const src = md.src; UI.cancelMode(); if (md.type === 'attack') UI.attackDialog(src, i); else UI.moveDialog(src, i); }
+      else if (i === md.src) UI.cancelMode();
+      else UI.toast(md.type === 'attack' ? '攻め込める隣国を選んでください' : '移動できる自国を選んでください');
+      return;
+    }
+    UI.selP = i; UI.provSheet(i); MapV.render();
+  },
+  closeSheet() { $('#sheet').classList.remove('on'); if (UI.selP !== null) { UI.selP = null; if (S) MapV.render(); } },
+  cancelMode() { UI.mode = null; $('#modeBar').classList.remove('on'); if (S) MapV.render(); },
+  setMode(type, src, targets, txt) {
+    UI.mode = { type, src, targets }; $('#modeTxt').textContent = txt; $('#modeBar').classList.add('on'); $('#sheet').classList.remove('on'); MapV.render();
+  },
+  provSheet(i) {
+    const p = P(i), mine = p.owner === S.player, c = p.owner ? C(p.owner) : null;
+    const gens = S.gens.filter(g => g.st === 'active' && g.loc === i && g.clan === p.owner);
+    const ronin = provRonin(i);
+    const st = (n, v, max) => `<div><span>${n}</span>${v}${max ? `<div class="bar"><i style="width:${clamp(parseFloat(String(v).replace(/,/g, '')) / max * 100, 0, 100)}%"></i></div>` : ''}</div>`;
+    let h = `<div class="grab"></div><div class="ph">${monHTML(p.owner, 32)}<div><div class="pn">${NAMES[i]}${c && c.cap === i ? ' <span class="tag">本拠</span>' : ''}</div>
+      <div class="po">${clanName(p.owner)}${p.owner ? '家' : '（独立勢力）'}${p.owner && p.owner !== S.player ? `　友好${rel(S.player, p.owner)} ${isAlly(S.player, p.owner) ? '<span class="tag al">同盟</span>' : truceLeft(S.player, p.owner) ? '<span class="tag tr">停戦</span>' : ''}` : ''}</div></div>
+      <button class="small x" onclick="UI.closeSheet()">✕</button></div>`;
+    h += `<div class="stats">${st('石高', `${p.farm}/${p.farmMax}`, null)}${st('商業', `${p.com}/${p.comMax}`, null)}${st('城防御', p.def, 100)}${st('民忠', p.loyal, 100)}
+      ${st('兵', fmt(p.troops), null)}${st('練度', p.train, 100)}${st('鉄砲', fmt(p.guns), null)}${st('兵役', fmt(p.man), null)}</div>`;
+    if (mine) {
+      const a = k => { const cst = k === 'recruit' ? '' : k === 'alms' ? '糧400' : k === 'train' ? '' : '金' + costOf(k, p); return `<button ${provGens(i).some(g => !g.acted && canAct(k, g, p)) ? '' : 'disabled'} onclick="UI.cmdPick(${i},'${k}')">${ACTS[k].n}${p.done && p.done[k] ? '<br><small>済</small>' : cst ? `<br><small style="color:var(--sub)">${cst}</small>` : ''}</button>`; };
+      const idle = provGens(i).filter(g => !g.acted);
+      const atkT = ADJ[i].filter(q => P(q).owner !== S.player);
+      const mvT = reachable(i);
+      h += `<div class="cmds">${a('farm')}${a('com')}${a('def')}${a('recruit')}${a('train')}${a('alms')}${a('guns')}
+        <button ${idle.length && ronin.length ? '' : 'disabled'} onclick="UI.recruitRonin(${i})">登用</button>
+        <button class="pri" ${idle.length && atkT.length && p.troops >= 100 ? '' : 'disabled'} onclick="UI.startAttack(${i})">出陣</button>
+        <button ${mvT.length ? '' : 'disabled'} onclick="UI.startMove(${i})">移動</button>
+        <button ${idle.length ? '' : 'disabled'} onclick="UI.poach(${i})">引抜</button>
+        <button class="${p.deleg ? 'gold' : ''}" onclick="UI.toggleDeleg(${i})">委任${p.deleg ? '中' : ''}</button></div>`;
+    }
+    h += `<div style="font-size:12px;color:var(--sub);margin:6px 0 4px">武将 ${gens.length}人</div><div class="glist">` +
+      (gens.length ? gens.sort((a, b) => b.lead - a.lead).map(g => UI.genRow(g, mine)).join('') : '<div class="gen" style="color:var(--sub)">在城の武将なし</div>') + '</div>';
+    if (ronin.length) h += `<div style="font-size:12px;color:var(--sub);margin:8px 0 4px">浪人 ${ronin.length}人</div><div class="glist">${ronin.map(g => UI.genRow(g, false)).join('')}</div>`;
+    $('#sheet').innerHTML = h; $('#sheet').classList.add('on');
+  },
+  genRow(g, showActed, extra = '') {
+    const ldr = g.clan && C(g.clan).leader === g.id;
+    return `<div class="gen ${extra}" data-g="${g.id}"><span class="gn">${ldr ? '👑' : ''}${g.name}</span><span class="gs">${statsHTML(g)}</span>${g.trait ? `<span class="trait" title="${TRAIT_DESC[g.trait]}">${g.trait}</span>` : ''}${showActed ? `<span class="done">${g.acted ? '済' : ''}</span>` : ''}</div>`;
+  },
+  toggleDeleg(i) { const p = P(i); p.deleg = !p.deleg; UI.toast(p.deleg ? `${NAMES[i]}の内政を委任（季節の終わりに自動で行う）` : '委任を解除'); UI.provSheet(i); },
+  // 内政：武将選択
+  async cmdPick(i, act) {
+    const p = P(i); const gens = provGens(i).filter(g => !g.acted && canAct(act, g, p));
+    if (!gens.length) return;
+    const key = { farm: 'pol', com: 'pol', alms: 'pol', def: 'lead', recruit: 'lead', train: 'lead', guns: 'pol' }[act];
+    gens.sort((a, b) => b[key] - a[key]);
+    let g = gens[0];
+    if (gens.length > 1) {
+      g = await UI.modal({ title: `${ACTS[act].n}：担当を選ぶ`, html: `<div style="font-size:12.5px;color:var(--sub);margin-bottom:6px">${ACTS[act].d}${act === 'recruit' ? '／1人で兵' + recruitAmt(gens[0], p) + '前後' : ''}</div><div class="glist">${gens.map(x => UI.genRow(x, false, 'pick')).join('')}</div>`,
+        buttons: [{ t: 'やめる', v: null }], onRender: (b, close) => b.querySelectorAll('.gen').forEach(e => e.onclick = () => close(G(+e.dataset.g))) });
+      if (!g) return;
+    }
+    const m = doAct(act, g, p);
+    Snd.se('ok'); UI.toast(`${g.name}：${ACTS[act].n} ${m}`); UI.refresh();
+  },
+  // 登用
+  async recruitRonin(i) {
+    const ronin = provRonin(i), gens = provGens(i).filter(g => !g.acted);
+    const t = await UI.modal({ title: '登用する浪人', html: `<div class="glist">${ronin.map(g => UI.genRow(g, false, 'pick')).join('')}</div>`, buttons: [{ t: 'やめる', v: null }], onRender: (b, close) => b.querySelectorAll('.gen').forEach(e => e.onclick = () => close(G(+e.dataset.g))) });
+    if (!t) return;
+    const g = gens.sort((a, b) => recruitChance(b, t) - recruitChance(a, t))[0];
+    const pr = recruitChance(g, t);
+    if (!await UI.confirm('登用', `${g.name}を使者として${t.name}を説得します。<br>成功率 約${Math.round(pr * 100)}%`, '説得する', 'やめる')) return;
+    g.acted = true;
+    if (R() < pr) { joinClan(t, S.player, i); Snd.se('ok'); await UI.alert('登用成功', `${t.name}「この${t.name.slice(0, 2)}、${C(S.player).name}家のために働きましょう」`); news(`${t.name}を登用した。`); }
+    else { Snd.se('ng'); UI.toast(`${t.name}に断られた……`); if (R() < 0.3) t.loc = pick(ADJ[t.loc]); }
+    UI.refresh();
+  },
+  // 引き抜き
+  async poach(i) {
+    const cands = [];
+    ADJ[i].forEach(q => { const o = P(q).owner; if (o && o !== S.player) provGens(q).forEach(g => { if (!isFormerLord(g)) cands.push(g); }); });
+    if (!cands.length) return UI.alert('引抜', '隣国に引き抜けそうな武将はいない。');
+    const gens = provGens(i).filter(g => !g.acted);
+    const lo = g => g.loyal >= 85 ? '高' : g.loyal >= 65 ? '中' : '低';
+    const t = await UI.modal({ title: '引き抜く武将（金300）', html: `<div class="glist">${cands.map(g => UI.genRow(g, false, 'pick').replace('</div>', '') + `<span class="done">${C(g.clan).name}・忠${lo(g)}</span></div>`).join('')}</div>`,
+      buttons: [{ t: 'やめる', v: null }], onRender: (b, close) => b.querySelectorAll('.gen').forEach(e => e.onclick = () => close(G(+e.dataset.g))) });
+    if (!t) return;
+    if (C(S.player).gold < 300) return UI.alert('引抜', '金が足りない。');
+    const g = gens.sort((a, b) => b.int - a.int)[0];
+    const pr = poachChance(g, t);
+    if (!await UI.confirm('引抜', `${g.name}が${t.name}に密書を送ります（金300）。<br>見込み：${pr > 0.4 ? '有望' : pr > 0.2 ? '五分以下' : '厳しい'}`, '実行', 'やめる')) return;
+    C(S.player).gold -= 300; g.acted = true;
+    if (R() < pr) { joinClan(t, S.player, i); Snd.se('ok'); await UI.alert('引抜成功', `${t.name}が${C(S.player).name}家に寝返った！`); news(`${t.name}が当家に寝返った。`); }
+    else { Snd.se('ng'); addRel(S.player, t.clan, -5); UI.toast(`${t.name}は応じなかった`); }
+    UI.refresh();
+  },
+  // 出陣
+  startAttack(i) {
+    const targets = ADJ[i].filter(q => P(q).owner !== S.player);
+    UI.setMode('attack', i, targets, `${NAMES[i]}から攻め込む国を選択`);
+  },
+  async attackDialog(src, dst) {
+    const p = P(src), q = P(dst);
+    const gens = provGens(src).filter(g => !g.acted).sort((a, b) => b.lead - a.lead);
+    const sel = new Set(gens.slice(0, Math.min(3, gens.length)).map(g => g.id));
+    const dg = provGens(dst);
+    const warn = q.owner && isAlly(S.player, q.owner) ? `<div style="color:#ff8a7a">※${C(q.owner).name}家とは同盟中。攻めると同盟破棄となり信用を失う。</div>` :
+      q.owner && truceLeft(S.player, q.owner) ? `<div style="color:#ff8a7a">※${C(q.owner).name}家とは停戦中。攻めると信用を失う。</div>` : '';
+    const ok = await UI.modal({
+      title: `出陣：${NAMES[src]} → ${NAMES[dst]}`, wide: true,
+      html: `<div class="row">${monHTML(q.owner, 28)}<div>${clanName(q.owner)}${q.owner ? '家' : ''}：兵 ${fmt(q.troops)}／城防御 ${q.def}／武将 ${dg.length}人${dg.length ? `（${dg.sort((a, b) => b.lead - a.lead).slice(0, 3).map(g => g.name).join('・')}）` : ''}</div></div>${warn}
+        <div style="font-size:12px;color:var(--sub);margin:6px 0">出陣する武将（最大5人・最初が総大将になるのは統率最上位）</div>
+        <div class="glist" id="atkG">${gens.map(g => UI.genRow(g, false, 'pick' + (sel.has(g.id) ? ' on' : ''))).join('')}</div>
+        <div class="row">兵 <input type="range" id="atkT" min="100" max="${p.troops}" step="50" value="${Math.round(p.troops * 0.8 / 50) * 50}"><span id="atkTv"></span></div>
+        <div class="row" ${p.guns ? '' : 'style="display:none"'}>鉄砲 <input type="range" id="atkGu" min="0" max="${p.guns}" step="10" value="${p.guns}"><span id="atkGv"></span></div>
+        <div style="font-size:12px;color:var(--sub)" id="atkEst"></div>`,
+      buttons: [{ t: 'やめる', v: false }, { t: '出陣！', v: true, cls: 'pri' }],
+      onRender: b => {
+        const upd = () => {
+          const t = +b.querySelector('#atkT').value, gu = Math.min(+b.querySelector('#atkGu').value, t);
+          b.querySelector('#atkTv').textContent = fmt(t); b.querySelector('#atkGv').textContent = fmt(gu);
+          const gs = [...sel].map(G); const sc = gs.length ? gs.reduce((s, g) => s + genPower(g), 0) / gs.length / 120 : 0;
+          const dq = dg.length ? dg.reduce((s, g) => s + genPower(g), 0) / dg.length / 120 : 0.75;
+          const r = (t * (0.6 + sc) * (0.7 + p.train / 170)) / ((q.troops + 200) * (0.6 + dq) * (0.7 + q.train / 170) * (1 + q.def / 110));
+          b.querySelector('#atkEst').textContent = gs.length ? `戦力見込み：${r > 1.8 ? '圧倒的優勢' : r > 1.25 ? '優勢' : r > 0.9 ? '互角' : '劣勢'}（残る守備兵 ${fmt(p.troops - t)}）` : '武将を選んでください';
+        };
+        b.querySelectorAll('#atkG .gen').forEach(e => e.onclick = () => { const id = +e.dataset.g; if (sel.has(id)) sel.delete(id); else if (sel.size < 5) sel.add(id); e.classList.toggle('on', sel.has(id)); upd(); });
+        b.querySelector('#atkT').oninput = upd; b.querySelector('#atkGu').oninput = upd; upd();
+        UI._atk = b;
+      }
+    });
+    if (!ok) return;
+    const b = UI._atk; const troops = +b.querySelector('#atkT').value, guns = Math.min(+b.querySelector('#atkGu').value, troops);
+    if (!sel.size) return UI.toast('武将を選んでください');
+    Game.busy = true;
+    try { await launchAttack(S.player, src, dst, [...sel].map(G), troops, guns); } finally { Game.busy = false; }
+    UI.refresh();
+  },
+  // 移動
+  startMove(i) { UI.setMode('move', i, reachable(i), `${NAMES[i]}から移動先の自国を選択`); },
+  async moveDialog(src, dst) {
+    const p = P(src), q = P(dst);
+    const gens = provGens(src).filter(g => !g.acted).sort((a, b) => b.lead - a.lead);
+    const sel = new Set();
+    const ok = await UI.modal({
+      title: `移動：${NAMES[src]} → ${NAMES[dst]}`,
+      html: `<div style="font-size:12px;color:var(--sub);margin-bottom:4px">移動する武将（移動した武将はこの季節は行動済み）</div>
+        <div class="glist" id="mvG">${gens.map(g => UI.genRow(g, false, 'pick')).join('') || '<div class="gen" style="color:var(--sub)">行動できる武将なし</div>'}</div>
+        <div class="row">兵 <input type="range" id="mvT" min="0" max="${p.troops}" step="50" value="0"><span id="mvTv">0</span></div>
+        <div class="row" ${p.guns ? '' : 'style="display:none"'}>鉄砲 <input type="range" id="mvGu" min="0" max="${p.guns}" step="10" value="0"><span id="mvGv">0</span></div>`,
+      buttons: [{ t: 'やめる', v: false }, { t: '移動', v: true, cls: 'pri' }],
+      onRender: b => {
+        b.querySelectorAll('#mvG .gen.pick').forEach(e => e.onclick = () => { const id = +e.dataset.g; sel.has(id) ? sel.delete(id) : sel.add(id); e.classList.toggle('on', sel.has(id)); });
+        b.querySelector('#mvT').oninput = e => b.querySelector('#mvTv').textContent = fmt(e.target.value);
+        b.querySelector('#mvGu').oninput = e => b.querySelector('#mvGv').textContent = fmt(e.target.value);
+        UI._mv = b;
+      }
+    });
+    if (!ok) return;
+    const t = +UI._mv.querySelector('#mvT').value, gu = +UI._mv.querySelector('#mvGu').value;
+    if (!sel.size && !t && !gu) return;
+    sel.forEach(id => { const g = G(id); g.loc = dst; g.acted = true; });
+    if (t) { q.train = Math.round((q.train * q.troops + p.train * t) / (q.troops + t || 1)); p.troops -= t; q.troops += t; }
+    if (gu) { p.guns -= gu; q.guns += gu; }
+    UI.toast(`${NAMES[dst]}へ移動しました`); UI.selP = dst; UI.refresh(); UI.provSheet(dst);
+  },
+
+  // ----- 商人 -----
+  async market() {
+    const c = C(S.player);
+    const v = await UI.modal({ title: '商人（兵糧の売買）', html: `金 ${fmt(c.gold)}／兵糧 ${fmt(c.rice)}<br><span style="font-size:12.5px;color:var(--sub)">買い：金1で兵糧3　売り：兵糧4で金1<br>兵の消費：季節ごとに兵糧 ${fmt(clanTroops(S.player) * 0.1)}</span>`,
+      buttons: [{ t: '閉じる', v: null }, { t: '売る 兵糧2000', v: 's' }, { t: '買う 金300', v: 'b3' }, { t: '買う 金1000', v: 'b10', cls: 'pri' }] });
+    if (!v) return;
+    if (v === 's') { if (c.rice < 2000) return UI.toast('兵糧が足りない'); c.rice -= 2000; c.gold += 500; }
+    else { const g = v === 'b3' ? 300 : 1000; if (c.gold < g) return UI.toast('金が足りない'); c.gold -= g; c.rice += g * 3; }
+    Snd.se('ok'); UI.refreshTop(); UI.market();
+  },
+  // ----- 武将一覧 -----
+  async genList() {
+    const gs = clanGens(S.player).sort((a, b) => (C(S.player).leader === b.id) - (C(S.player).leader === a.id) || genPower(b) - genPower(a));
+    await UI.modal({
+      title: `${C(S.player).name}家 武将一覧（${gs.length}人）`, wide: true,
+      html: `<div style="overflow:auto"><table class="t"><tr><th>名前</th><th>所在</th><th>統</th><th>武</th><th>知</th><th>政</th><th>忠</th><th>特</th><th>齢</th><th></th></tr>
+        ${gs.map(g => `<tr data-g="${g.id}"><td>${C(S.player).leader === g.id ? '👑' : ''}${g.name}</td><td>${NAMES[g.loc]}</td><td>${g.lead}</td><td>${g.war}</td><td>${g.int}</td><td>${g.pol}</td>
+        <td style="color:${g.loyal < 50 ? '#ff8a7a' : ''}">${C(S.player).leader === g.id ? '―' : g.loyal}</td><td>${g.trait}</td><td>${age(g)}</td><td>${g.acted ? '済' : `<button class="small" data-r="${g.id}">褒美</button>`}</td></tr>`).join('')}</table></div>
+        <div style="font-size:12px;color:var(--sub);margin-top:6px">褒美：金100で忠誠+8。忠誠が低いと出奔や引き抜きの危険がある。行をタップで所在国へ。</div>`,
+      onRender: (b, close) => {
+        b.querySelectorAll('button[data-r]').forEach(e => e.onclick = ev => {
+          ev.stopPropagation(); const g = G(+e.dataset.r);
+          if (C(S.player).gold < 100) return UI.toast('金が足りない');
+          if (C(S.player).leader === g.id || g.loyal >= 100) return UI.toast('その必要はない');
+          C(S.player).gold -= 100; g.loyal = Math.min(100, g.loyal + 8); Snd.se('ok');
+          e.closest('tr').children[6].textContent = g.loyal; UI.refreshTop();
+        });
+        b.querySelectorAll('tr[data-g]').forEach(e => e.onclick = () => { const g = G(+e.dataset.g); close(); MapV.focus(g.loc); UI.tapProv(g.loc); });
+      }
+    });
+  },
+  // ----- 外交 -----
+  async diplo() {
+    const me = S.player;
+    const list = Object.values(S.clans).filter(c => c.alive && c.id !== me).sort((a, b) => (areNeighbors(b.id, me) - areNeighbors(a.id, me)) || clanProvs(b.id).length - clanProvs(a.id).length);
+    await UI.modal({
+      title: `外交（今季あと${S.dipLeft}回）`, wide: true,
+      html: `<table class="t"><tr><th>大名</th><th>国</th><th>兵</th><th>友好</th><th>関係</th></tr>${list.map(c => `<tr data-c="${c.id}" style="cursor:pointer"><td>${monHTML(c.id, 20)} ${c.name}${areNeighbors(c.id, me) ? ' <span class="tag war">隣</span>' : ''}</td>
+        <td>${clanProvs(c.id).length}</td><td>${fmt(clanTroops(c.id))}</td><td><span class="rel">${rel(me, c.id)}</span></td>
+        <td>${isAlly(me, c.id) ? '<span class="tag al">同盟</span>' : truceLeft(me, c.id) ? `<span class="tag tr">停戦${truceLeft(me, c.id)}</span>` : ''}</td></tr>`).join('')}</table>`,
+      onRender: (b, close) => b.querySelectorAll('tr[data-c]').forEach(e => e.onclick = async () => { close(); await UI.diploClan(e.dataset.c); })
+    });
+  },
+  async diploClan(c) {
+    const me = S.player, cl = C(c), r = rel(me, c);
+    const ratio = clanTroops(me) / Math.max(1, clanTroops(c));
+    const pAlly = clamp((r - 55) / 40, 0, 0.9), pTruce = clamp((r - 30) / 50 + (ratio > 1.5 ? 0.2 : 0), 0, 0.9);
+    const pSub = clanProvs(c).length <= 3 && ratio >= 4 ? clamp((ratio - 4) / 8 + (r - 40) / 100 + 0.15, 0, 0.85) : 0;
+    const dip = clanGens(me).sort((a, b) => b.pol + b.int - a.pol - a.int)[0];
+    const pct = p => `${Math.round(p * 100)}%`;
+    const can = S.dipLeft > 0;
+    const v = await UI.modal({
+      title: `${cl.name}家との外交`,
+      html: `<div class="row">${monHTML(c, 40)}<div>当主 ${leaderOf(c).name}／${clanProvs(c).length}国 兵${fmt(clanTroops(c))}<br>友好度 ${r}${isAlly(me, c) ? ' <span class="tag al">同盟</span>' : ''}${truceLeft(me, c) ? ` <span class="tag tr">停戦 残り${truceLeft(me, c)}季</span>` : ''}</div></div>
+        <div style="font-size:12.5px;color:var(--sub)">使者：${dip.name}（政${dip.pol}）　金 ${fmt(C(me).gold)}</div>
+        ${can ? '' : '<div style="color:#ff8a7a">今季の外交はもう行えない。</div>'}`,
+      buttons: [
+        { t: '戻る', v: null },
+        ...(can ? [
+          { t: '贈答 金300', v: 'g300' }, { t: '贈答 金800', v: 'g800' },
+          ...(!isAlly(me, c) ? [{ t: `同盟 ${pct(pAlly)}`, v: 'ally' }] : [{ t: '同盟破棄', v: 'break' }]),
+          ...(!isAlly(me, c) && !truceLeft(me, c) ? [{ t: `停戦 ${pct(pTruce)}`, v: 'truce' }] : []),
+          ...(pSub > 0 ? [{ t: `臣従勧告 ${pct(pSub)}`, v: 'sub', cls: 'gold' }] : []),
+        ] : [])
+      ]
+    });
+    if (!v) return UI.diplo();
+    const res = m => { UI.refreshTop(); return UI.alert(`${cl.name}家`, m).then(() => UI.diplo()); };
+    if (v === 'g300' || v === 'g800') {
+      const g = v === 'g300' ? 300 : 800; if (C(me).gold < g) return res('金が足りない。');
+      C(me).gold -= g; cl.gold += g; const d = Math.round(g / 30 * (1 + dip.pol / 200)); addRel(me, c, d); S.dipLeft--; Snd.se('ok');
+      return res(`${leaderOf(c).name}は贈り物を喜んだ。（友好度 +${d}）`);
+    }
+    S.dipLeft--;
+    if (v === 'ally') { if (R() < pAlly) { S.ally[key(me, c)] = true; delete S.truce[key(me, c)]; news(`${cl.name}家と同盟を結んだ。`); Snd.se('win'); return res('同盟が成立した！'); } addRel(me, c, -4); Snd.se('ng'); return res('同盟の申し出は断られた。'); }
+    if (v === 'truce') { if (R() < pTruce) { S.truce[key(me, c)] = S.turn + 4; news(`${cl.name}家と停戦した。`); Snd.se('ok'); return res('1年間の停戦が成立した。'); } addRel(me, c, -4); Snd.se('ng'); return res('停戦は断られた。'); }
+    if (v === 'break') { delete S.ally[key(me, c)]; addRel(me, c, -30); Object.keys(S.clans).forEach(o => addRel(me, o, -4)); news(`${cl.name}家との同盟を破棄した。`); return res('同盟を破棄した。'); }
+    if (v === 'sub') {
+      if (R() < pSub) {
+        clanProvs(c).forEach(p => p.owner = me);
+        clanGens(c).forEach(g => { g.clan = me; g.loyal = ri(55, 75); });
+        cl.alive = false; C(me).gold += cl.gold; C(me).rice += cl.rice;
+        news(`${cl.name}家が当家に臣従した！`); Snd.se('win'); UI.refresh(); checkOver();
+        return res(`${leaderOf(me).name}の威光に、${cl.name}家は臣従を誓った！`);
+      }
+      addRel(me, c, -10); Snd.se('ng'); return res('臣従を拒まれた。');
+    }
+  },
+  // ----- 勢力 -----
+  power() {
+    const list = Object.values(S.clans).filter(c => c.alive).map(c => ({ c, n: clanProvs(c.id).length, k: clanKoku(c.id), t: clanTroops(c.id), g: clanGens(c.id).length })).sort((a, b) => b.k - a.k);
+    const ind = S.provs.filter(p => !p.owner).length;
+    UI.alert('諸国の勢力', `<table class="t"><tr><th>#</th><th>大名</th><th>国</th><th>石高</th><th>兵</th><th>将</th></tr>${list.map((x, i) => `<tr ${x.c.id === S.player ? 'style="background:#4a3c28"' : ''}><td>${i + 1}</td><td>${monHTML(x.c.id, 20)} ${x.c.name}</td><td>${x.n}</td><td>${x.k}</td><td>${fmt(x.t)}</td><td>${x.g}</td></tr>`).join('')}</table>
+      <div style="font-size:12px;color:var(--sub);margin-top:6px">独立勢力の国：${ind}　滅亡した大名：${Object.values(S.clans).filter(c => !c.alive).length}</div>`);
+  },
+  // ----- 記録 -----
+  async sysMenu() {
+    const slots = [1, 2, 3].map(s => { const m = Store.meta(s); return `<div class="row"><span style="flex:1">記録${s}：${m ? `${m.c}家 ${m.d}` : '―'}</span><button class="small" data-sv="${s}">保存</button><button class="small" data-ld="${s}" ${m ? '' : 'disabled'}>読込</button></div>`; }).join('');
+    const log = S.log.slice(-60).reverse().map(l => `<div><span class="y">${l.t}</span> ${esc(l.m)}</div>`).join('');
+    await UI.modal({
+      title: '記録・設定',
+      html: slots + `<div class="row"><button class="small" onclick="Snd.toggle()">音 ON/OFF</button><button class="small" onclick="UI.howto()">遊び方</button><button class="small" id="toTitle">タイトルへ</button></div>
+        <div style="font-size:12px;color:var(--sub);margin-top:8px">出来事（新しい順）</div><div class="log" style="max-height:40vh;overflow:auto">${log}</div>`,
+      onRender: (b, close) => {
+        b.querySelectorAll('[data-sv]').forEach(e => e.onclick = () => { if (Store.save(+e.dataset.sv)) { UI.toast('保存しました'); close(); } else UI.toast('保存に失敗しました'); });
+        b.querySelectorAll('[data-ld]').forEach(e => e.onclick = () => { if (Store.load(+e.dataset.ld)) { close(); UI.startMain(); UI.toast('読み込みました'); } });
+        b.querySelector('#toTitle').onclick = () => { close(); UI.initTitle(); UI.show('title'); Snd.bgm('title'); };
+      }
+    });
+  },
+  // ----- 季節報告 -----
+  seasonReport() {
+    const c = C(S.player);
+    const items = S.news.length ? S.news.map(m => `<div>・${esc(m)}</div>`).join('') : '<div style="color:var(--sub)">諸国に大きな動きはなかった。</div>';
+    const idleTip = clanProvs(S.player).some(p => enemyBorder(p) && p.troops < 1500) ? '<div style="color:#ffb37a;font-size:12.5px;margin-top:6px">※兵の少ない国境の国がある。徴兵や移動で備えよう。</div>' : '';
+    return UI.alert(`${dateStr()}`, `<div class="log" style="max-height:50vh;overflow:auto">${items}</div>
+      <div style="margin-top:8px;font-size:13px">金 ${fmt(c.gold)}／兵糧 ${fmt(c.rice)}（季節ごとの消費 ${fmt(clanTroops(S.player) * 0.1)}）</div>${idleTip}`);
+  },
+  // ----- 捕虜 -----
+  async handleCaptives(list) {
+    const me = S.player; const ldr = leaderOf(me);
+    for (const t of list) {
+      const pr = recruitChance(ldr || t, t, true);
+      const v = await UI.modal({
+        title: '捕虜の処遇',
+        html: `<div class="gen" style="margin-bottom:6px"><span class="gn">${t.name}</span><span class="gs">${statsHTML(t)}</span>${t.trait ? `<span class="trait">${t.trait}</span>` : ''}</div>
+          ${isFormerLord(t) ? '<div style="color:var(--sub);font-size:13px">敵の大名家当主である。</div>' : ''}どう処遇しますか？`,
+        buttons: [{ t: '処断', v: 'kill' }, { t: '解放', v: 'free' }, { t: `登用（${Math.round(pr * 100)}%）`, v: 'hire', cls: 'pri' }]
+      });
+      if (v === 'hire' && R() < pr) { joinClan(t, me, nearestOwn(me, t.loc)); t.loyal = ri(50, 65); UI.toast(`${t.name}が臣従した`); news(`捕虜の${t.name}を登用した。`); }
+      else if (v === 'kill') { t.st = 'dead'; news(`${t.name}を処断した。`); }
+      else { t.st = 'ronin'; t.clan = null; t.loc = ri(0, NP - 1); if (v === 'hire') UI.toast(`${t.name}は登用を拒み、去っていった`); }
+    }
+    for (const id in S.clans) { const c = S.clans[id]; if (c.alive && S.gens[c.leader] && S.gens[c.leader].st !== 'active') succession(id); }
+  },
+  // ----- 終幕 -----
+  ending(win) {
+    Store.save('auto');
+    try { localStorage.removeItem(Store.K + 'auto'); localStorage.removeItem(Store.K + 'meta_auto'); } catch (e) { }
+    const c = C(S.player);
+    const html = win ? `<div class="ending"><h2>天下統一</h2><div>${S.year}年 ${SEASONS[S.season]}、${c.name}家当主 ${leaderOf(S.player).name}は日本全土${NP}か国を平定した。</div>
+        <div style="margin-top:12px;color:var(--sub)">戦乱の世は終わりを告げ、新たな時代が幕を開ける――</div></div>` :
+      `<div class="ending"><h2 style="color:#e06a5a">落城</h2><div>${dateStr()}、${c.name}家は最後の領国を失い、歴史の表舞台から姿を消した。</div></div>`;
+    Snd.se(win ? 'win' : 'lose');
+    setTimeout(() => UI.modal({ title: win ? '終幕' : '無念', html, buttons: [{ t: 'タイトルへ', v: 1, cls: 'pri' }] }).then(() => { document.querySelectorAll('.mwrap').forEach(w => w.remove()); UI.show('title'); UI.initTitle(); Snd.bgm('title'); }), 300);
+  }
+};
+
+// テスト用フック
+window.__G = { get S() { return S; }, newGame, Game, UI, Battle, launchAttack, applyBattle, economy, yearly, clanProvs, clanGens, provGens, doAct, autoDomestic, aiMilitary, P, G, C, NAMES, ADJ, Store };
+
+window.addEventListener('load', () => { UI.initTitle(); });
+</script></body></html>
